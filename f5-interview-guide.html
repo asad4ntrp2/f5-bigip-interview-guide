@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>F5 BIG-IP Interview Study Guide — LTM, GTM/DNS, HA &amp; Security</title>
+<style>
+  :root{
+    --navy:#13151a; --blue:#2a2f3a; --accent:#c8102e; --accent2:#e21d38;
+    --ink:#1b2330; --muted:#5a6675; --line:#dce3ec; --bg:#f5f7fa;
+    --card:#ffffff; --good:#1f9d55; --warn:#d97706; --bad:#d64545;
+    --code:#0f172a; --steel:#2c5f8a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.6; font-size:16px;
+  }
+  /* ---------- Layout ---------- */
+  header.hero{
+    background:linear-gradient(135deg,#13151a,#3a0d14 55%,var(--accent));
+    color:#fff; padding:54px 40px 46px; position:relative; overflow:hidden;
+  }
+  header.hero::after{
+    content:""; position:absolute; right:-80px; top:-80px; width:320px; height:320px;
+    background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%);
+  }
+  .brandmark{position:absolute; top:26px; right:34px; z-index:3; display:flex; flex-direction:column; align-items:center; gap:6px}
+  .brandmark .tile{width:78px; height:78px; border-radius:18px; background:#fff;
+    box-shadow:0 8px 22px rgba(0,0,0,.22); display:flex; align-items:center; justify-content:center}
+  .brandmark .tile svg{width:60px; height:34px; display:block}
+  .brandmark .cap{font-size:.64rem; letter-spacing:1.6px; text-transform:uppercase; font-weight:700; color:rgba(255,255,255,.9)}
+  @media (max-width:680px){ .brandmark{position:static; margin-bottom:14px; align-items:flex-start} }
+  header.hero h1{margin:0 0 8px; font-size:2.3rem; letter-spacing:.3px}
+  header.hero p{margin:4px 0; opacity:.92; max-width:820px}
+  .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+    padding:4px 12px;border-radius:30px;font-size:.78rem;margin:10px 6px 0 0}
+  .verchip{display:inline-block;background:#fff;color:var(--accent);font-weight:800;letter-spacing:.4px;
+    padding:4px 13px;border-radius:30px;font-size:.78rem;margin:10px 6px 0 0;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .wrap{display:flex; align-items:flex-start; max-width:1320px; margin:0 auto}
+  nav.toc{
+    position:sticky; top:0; align-self:flex-start; width:286px; min-width:286px;
+    height:100vh; overflow:auto; padding:24px 18px; background:var(--navy); color:#d8dde6;
+  }
+  nav.toc h2{font-size:.8rem; text-transform:uppercase; letter-spacing:1.4px; color:#e8909a; margin:18px 0 8px}
+  nav.toc a{display:block; color:#d8dde6; text-decoration:none; padding:6px 10px; border-radius:6px; font-size:.9rem}
+  nav.toc a:hover{background:rgba(255,255,255,.08); color:#fff}
+  nav.toc a.sub{padding-left:24px; font-size:.84rem; opacity:.85}
+  main{flex:1; min-width:0; padding:40px 48px 90px; background:var(--bg)}
+  section{margin:0 0 54px; scroll-margin-top:20px}
+  /* ---------- Typography ---------- */
+  h2.sec{font-size:1.7rem; color:var(--navy); border-bottom:3px solid var(--accent); padding-bottom:10px; margin:0 0 6px}
+  h3{font-size:1.25rem; color:var(--blue); margin:30px 0 10px}
+  h4{font-size:1.05rem; color:var(--accent); margin:22px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:1.05rem; color:var(--muted)}
+  code{background:#eef2f7; color:#9a1024; padding:2px 6px; border-radius:4px; font-size:.86em;
+    font-family:"SF Mono",Consolas,Menlo,monospace}
+  pre{background:#13151a;color:#e6edf3;padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:.84rem;
+    font-family:"SF Mono",Consolas,Menlo,monospace;line-height:1.5;margin:14px 0}
+  pre code{background:none;color:inherit;padding:0}
+  .kicker{display:inline-block; background:var(--accent); color:#fff; font-size:.72rem; font-weight:700;
+    letter-spacing:1.2px; text-transform:uppercase; padding:4px 10px; border-radius:4px; margin-bottom:8px}
+  /* ---------- Tables ---------- */
+  .tbl-wrap{overflow-x:auto; margin:16px 0; border:1px solid var(--line); border-radius:10px}
+  table{border-collapse:collapse; width:100%; background:var(--card); font-size:.92rem}
+  th{background:var(--blue); color:#fff; text-align:left; padding:11px 14px; font-weight:600; position:sticky; top:0}
+  td{padding:10px 14px; border-top:1px solid var(--line); vertical-align:top}
+  tbody tr:nth-child(even){background:#f8fafc}
+  tbody tr:hover{background:#fdeef0}
+  table.compact td,table.compact th{padding:8px 11px; font-size:.86rem}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.74rem;font-weight:600;white-space:nowrap}
+  .p-ltm{background:#fde7ea;color:#9a1024}.p-dns{background:#e3f0fb;color:#13539c}
+  .p-sec{background:#fdeede;color:#9a5a00}.p-sec2{background:#ece7fb;color:#5a36b0}
+  .p-core{background:#e7f6ec;color:#1f7a45}
+  /* ---------- Cards / callouts ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+    box-shadow:0 1px 3px rgba(16,42,67,.05)}
+  .card h4{margin-top:0}
+  .callout{border-left:5px solid var(--accent);background:#fdeef0;padding:14px 18px;border-radius:0 8px 8px 0;margin:16px 0}
+  .callout.tip{border-color:var(--good);background:#edfaf1}
+  .callout.warn{border-color:var(--warn);background:#fdf6e9}
+  .callout.key{border-color:var(--steel);background:#eaf2f9}
+  .callout strong{color:var(--navy)}
+  /* ---------- Diagram frame ---------- */
+  figure{margin:22px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;
+    box-shadow:0 1px 4px rgba(16,42,67,.06)}
+  figure svg{width:100%;height:auto;display:block}
+  figcaption{text-align:center;color:var(--muted);font-size:.86rem;margin-top:12px;font-style:italic}
+  /* ---------- Misc ---------- */
+  ul.clean{list-style:none;padding-left:0}
+  ul.clean li{padding:5px 0 5px 26px;position:relative}
+  ul.clean li::before{content:"▸";position:absolute;left:4px;color:var(--accent);font-weight:bold}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;margin-right:8px}
+  hr.soft{border:none;border-top:1px dashed var(--line);margin:30px 0}
+  .footnote{font-size:.82rem;color:var(--muted)}
+  a.ref{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+  footer{background:var(--navy);color:#c2c8d2;padding:26px 48px;font-size:.85rem}
+  footer a{color:#ff9aa6}
+  /* ---------- Author branding ---------- */
+  .authorbar{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .authorbar a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:.85rem;font-weight:600;
+    padding:8px 15px;border-radius:30px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);
+    color:#fff;transition:background .15s,transform .15s}
+  .authorbar a:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+  .authorbar a.donate{background:#1f9d55;border-color:#26b864}
+  .authorbar a.donate:hover{background:#1aa85b}
+  .authorbar svg{width:16px;height:16px;flex:none}
+  .foot-brand{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+  .foot-brand a{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#fff;font-weight:600;
+    font-size:.84rem;padding:7px 14px;border-radius:30px;background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);transition:background .15s}
+  .foot-brand a:hover{background:rgba(255,255,255,.18)}
+  .foot-brand a.donate{background:#1f9d55;border-color:#26b864}
+  .foot-brand svg{width:15px;height:15px;flex:none}
+  .foot-meta{color:#9aa3b0;line-height:1.7}
+  @media (max-width:980px){
+    nav.toc{display:none}
+    main{padding:26px 18px}
+    .grid2,.grid3{grid-template-columns:1fr}
+  }
+  @media print{
+    nav.toc{display:none} body{font-size:12px} header.hero{background:var(--navy)}
+    section{page-break-inside:avoid} figure{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brandmark" aria-label="F5 BIG-IP">
+    <div class="tile">
+      <svg viewBox="0 0 100 56" role="img" aria-label="F5">
+        <text x="50" y="44" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="48" letter-spacing="-2" fill="#c8102e">F5</text>
+      </svg>
+    </div>
+    <span class="cap">BIG-IP</span>
+  </div>
+  <h1>F5 BIG-IP Interview Study Guide</h1>
+  <p class="lead">A complete reference for Local Traffic Management (LTM), Global Server Load Balancing (GTM / BIG-IP DNS), the full-proxy architecture, High Availability, SSL/TLS, and application &amp; DNS security — with diagrams and an end-to-end enterprise use case.</p>
+  <div>
+    <span class="verchip">Version 1.0</span>
+    <span class="badge">LTM · Local Traffic</span>
+    <span class="badge">GTM / BIG-IP DNS · GSLB</span>
+    <span class="badge">Full Proxy &amp; iRules</span>
+    <span class="badge">HA · Device Service Clustering</span>
+    <span class="badge">SSL · WAF · DNSSEC</span>
+    <span class="badge">Integrated Use Case</span>
+  </div>
+  <div class="authorbar">
+    <a href="https://www.linkedin.com/in/asad4ntrp2" target="_blank" rel="noopener" title="Connect on LinkedIn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+      LinkedIn
+    </a>
+    <a href="https://unifiedguru.com/" target="_blank" rel="noopener" title="Visit UnifiedGuru.com">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      UnifiedGuru.com
+    </a>
+    <a class="donate" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=as797200%40yahoo.com&amp;item_name=Support+UnifiedGuru&amp;currency_code=USD" target="_blank" rel="noopener" title="Support via PayPal">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      Support / Donate
+    </a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc">
+    <h2>Contents</h2>
+    <a href="#overview">0 · Product Portfolio</a>
+    <h2>1 · Core Solutions</h2>
+    <a class="sub" href="#ltm">1a · LTM — Local Traffic Manager</a>
+    <a class="sub" href="#lb-methods">1b · LB Methods, Profiles &amp; Persistence</a>
+    <a class="sub" href="#gtm">1c · GTM / BIG-IP DNS — GSLB</a>
+    <a class="sub" href="#sizing">1d · Design &amp; Sizing</a>
+    <a class="sub" href="#unique">1e · What Makes F5 Unique</a>
+    <h2>2 · Deployment &amp; HA</h2>
+    <a class="sub" href="#topologies">2a · Deployment Topologies</a>
+    <a class="sub" href="#setup">2b · Setup &amp; Provisioning</a>
+    <a class="sub" href="#ha">2c · High Availability (DSC)</a>
+    <a class="sub" href="#gslb-dr">2d · Multi-Site GSLB / DR</a>
+    <a class="sub" href="#irules">2e · iRules &amp; Programmability</a>
+    <h2>3 · Traffic, SSL &amp; Security</h2>
+    <a class="sub" href="#ssl">3a · SSL/TLS Offload &amp; Bridging</a>
+    <a class="sub" href="#waf">3b · Application Security (WAF/ASM)</a>
+    <a class="sub" href="#attacks">3c · How Attacks Hit Apps</a>
+    <a class="sub" href="#dns-sec">3d · DNS Security on BIG-IP DNS</a>
+    <h2>4 · Use Cases &amp; Integration</h2>
+    <a class="sub" href="#use-cases">4a · Use Cases by Product</a>
+    <a class="sub" href="#end-to-end">4b · End-to-End Across Two DCs</a>
+    <h2>Capstone</h2>
+    <a href="#integrated">Integrated Enterprise Use Case</a>
+    <a href="#qa">Rapid-Fire Interview Q&amp;A</a>
+    <a href="#qbank">Interview Question Bank</a>
+    <a href="#glossary">Glossary &amp; Sources</a>
+  </nav>
+
+  <main>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 0 — PORTFOLIO -->
+  <!-- ============================================================ -->
+  <section id="overview">
+    <span class="kicker">Orientation</span>
+    <h2 class="sec">0 · The F5 Product Portfolio</h2>
+    <p>F5 is the market leader in <strong>Application Delivery Controllers (ADC)</strong> — the intelligent <strong>full proxy</strong> that sits between users and applications to load-balance, accelerate, secure and steer traffic. The flagship platform is <strong>BIG-IP</strong>, running the <strong>TMOS</strong> operating system, with modules licensed on top: <strong>LTM</strong> (local load balancing), <strong>BIG-IP DNS</strong> (the module formerly called <strong>GTM</strong> — global server load balancing), <strong>Advanced WAF/ASM</strong>, <strong>APM</strong> and <strong>AFM</strong>. The portfolio extends to software (<strong>NGINX</strong>) and SaaS (<strong>F5 Distributed Cloud</strong>).</p>
+
+    <div class="callout key">
+      <strong>The one-sentence pitch:</strong> F5 BIG-IP is a programmable full-proxy ADC — it terminates the client connection, makes an intelligent decision about <em>where</em> and <em>how</em> to send each request, and re-establishes a clean connection to the best-performing, healthiest server — adding load balancing, SSL offload, traffic steering, and security on one platform.
+    </div>
+
+    <h3>Product Map — Study This Table First</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Product / Module</th><th>Category</th><th>What It Is</th><th>Where It Runs</th><th>Talking Point</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>BIG-IP</strong></td>
+          <td><span class="pill p-core">Platform</span></td>
+          <td>The ADC platform itself; a chassis/appliance/VE that runs TMOS and hosts the licensable modules (LTM, DNS, WAF, APM, AFM).</td>
+          <td>Hardware, Virtual Edition, public cloud.</td>
+          <td>"One box, many modules" — provision only the functions you license.</td>
+        </tr>
+        <tr>
+          <td><strong>TMOS</strong> (Traffic Management OS)</td>
+          <td><span class="pill p-core">Core OS</span></td>
+          <td>The custom OS underpinning BIG-IP. Its data plane is the <strong>TMM</strong> (Traffic Management Microkernel) — a full-proxy engine that handles all client/server traffic.</td>
+          <td>All BIG-IP form factors.</td>
+          <td>The full-proxy foundation that makes L7 intelligence possible.</td>
+        </tr>
+        <tr>
+          <td><strong>BIG-IP LTM</strong> (Local Traffic Manager)</td>
+          <td><span class="pill p-ltm">Core ADC</span></td>
+          <td>Local (data-center) load balancing &amp; traffic management — virtual servers, pools, health monitors, SSL offload, persistence, iRules.</td>
+          <td>In front of app/server farms.</td>
+          <td>The crown jewel — intelligent L4–L7 load balancing for one site.</td>
+        </tr>
+        <tr>
+          <td><strong>BIG-IP DNS</strong> (formerly <strong>GTM</strong> — Global Traffic Manager)</td>
+          <td><span class="pill p-dns">GSLB / DNS</span></td>
+          <td>Global Server Load Balancing — DNS-based traffic management <em>across</em> data centers/sites; intelligent DNS, DNS Express, DNSSEC, DNS DDoS protection.</td>
+          <td>Authoritative DNS at the edge; one per site, synced.</td>
+          <td>"LTM load-balances servers in a site; GTM load-balances <em>sites</em>."</td>
+        </tr>
+        <tr>
+          <td><strong>Advanced WAF</strong> (formerly <strong>ASM</strong> — Application Security Manager)</td>
+          <td><span class="pill p-sec">Security</span></td>
+          <td>Web Application Firewall — OWASP Top 10, signatures, positive-security model, L7 DDoS, bot defense, API security.</td>
+          <td>On BIG-IP, in front of web apps.</td>
+          <td>Security in the same proxy that already sees decrypted L7 traffic.</td>
+        </tr>
+        <tr>
+          <td><strong>BIG-IP APM</strong> (Access Policy Manager)</td>
+          <td><span class="pill p-sec2">Access</span></td>
+          <td>Identity-aware access proxy — SSO, MFA, SSL VPN, federation, per-app access control with a visual policy editor (VPE).</td>
+          <td>On BIG-IP, in front of apps/VPN.</td>
+          <td>Turns the ADC into a Zero-Trust access gateway.</td>
+        </tr>
+        <tr>
+          <td><strong>BIG-IP AFM</strong> (Advanced Firewall Manager)</td>
+          <td><span class="pill p-sec">Security</span></td>
+          <td>High-performance network (L3/L4) firewall &amp; DDoS protection built into TMOS.</td>
+          <td>On BIG-IP at the network edge.</td>
+          <td>Stateful firewalling at ADC scale, hardware-accelerated.</td>
+        </tr>
+        <tr>
+          <td><strong>iRules</strong> / <strong>iApps</strong> / <strong>LTM Policies</strong></td>
+          <td><span class="pill p-core">Programmability</span></td>
+          <td>iRules = event-driven TCL scripting on live traffic; iApps = templated app deployment; LTM Policies = rule-based traffic steering without code.</td>
+          <td>On BIG-IP (control + data plane).</td>
+          <td>The differentiator: customize traffic behavior the vendor never anticipated.</td>
+        </tr>
+        <tr>
+          <td><strong>BIG-IP VE</strong> (Virtual Edition)</td>
+          <td><span class="pill p-core">Virtual</span></td>
+          <td>The full BIG-IP software on VMware, KVM, Hyper-V, AWS, Azure, GCP, OCI.</td>
+          <td>Hypervisors &amp; public cloud.</td>
+          <td>Same TMOS feature set; elastic, ideal for cloud regions.</td>
+        </tr>
+        <tr>
+          <td><strong>Hardware</strong> — rSeries / VELOS / iSeries</td>
+          <td><span class="pill p-core">Hardware</span></td>
+          <td>Purpose-built appliances (rSeries) &amp; chassis (VELOS); legacy iSeries/VIPRION. FPGA + SSL/compression offload.</td>
+          <td>Data centers, high-throughput edge.</td>
+          <td>Hardware acceleration for SSL/TLS and DDoS — not a general-purpose server.</td>
+        </tr>
+        <tr>
+          <td><strong>F5 NGINX</strong></td>
+          <td><span class="pill p-core">Software ADC</span></td>
+          <td>Lightweight software load balancer, web server, reverse proxy &amp; API gateway; NGINX Plus adds active health checks &amp; clustering.</td>
+          <td>Containers, Kubernetes, microservices.</td>
+          <td>Software/edge complement to BIG-IP for modern app stacks.</td>
+        </tr>
+        <tr>
+          <td><strong>F5 Distributed Cloud</strong> (XC)</td>
+          <td><span class="pill p-sec2">SaaS</span></td>
+          <td>SaaS-delivered multi-cloud networking, security, WAAP, bot &amp; DDoS, and global load balancing.</td>
+          <td>F5's global SaaS PoPs.</td>
+          <td>Infrastructure-free option; one console across clouds and edges.</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="callout">
+      <strong>Naming you must get right in the interview:</strong> <em>GTM was renamed BIG-IP DNS in v12 (2015)</em> — interviewers still say "GTM" colloquially; say both. <em>ASM is now Advanced WAF</em>. The data-plane process is the <strong>TMM</strong>; the OS is <strong>TMOS</strong>. Modules are <strong>provisioned</strong> (turned on, given resources) on a BIG-IP, then <strong>licensed</strong>.
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 1a — LTM -->
+  <!-- ============================================================ -->
+  <section id="ltm">
+    <span class="kicker">Core · 1</span>
+    <h2 class="sec">1a · BIG-IP LTM — Local Traffic Manager &amp; the Full Proxy</h2>
+    <p>LTM is the heart of BIG-IP: it load-balances and manages traffic to a pool of servers <em>within</em> a data center. The single most important concept is the <strong>full proxy</strong>, and the second is the <strong>object model</strong>: Virtual Server → Pool → Pool Members → Nodes.</p>
+
+    <h3>The full-proxy architecture (the #1 LTM concept)</h3>
+    <p>A simple load balancer is "packet-based" (a half-proxy/router): it forwards packets and barely changes them. BIG-IP is a <strong>full proxy</strong> — it maintains <em>two independent TCP connections</em>: one to the client (client-side) and a separate one to the server (server-side). It fully terminates the client connection, so it can read, modify, buffer and re-originate traffic at every layer.</p>
+
+    <figure>
+      <svg viewBox="0 0 840 300" role="img" aria-label="Full proxy architecture">
+        <defs><marker id="fp1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="20" y="110" width="120" height="80" rx="10" fill="#eaf2f9" stroke="#2c5f8a" stroke-width="2"/>
+        <text x="80" y="145" text-anchor="middle" font-weight="700" fill="#13539c">Client</text>
+        <text x="80" y="165" text-anchor="middle" font-size="10">browser / app</text>
+
+        <rect x="300" y="60" width="240" height="180" rx="14" fill="#13151a"/>
+        <text x="420" y="92" text-anchor="middle" fill="#fff" font-weight="700">BIG-IP (TMM)</text>
+        <rect x="320" y="108" width="200" height="44" rx="8" fill="#3a2b2e" stroke="#e21d38"/>
+        <text x="420" y="128" text-anchor="middle" fill="#fff" font-size="11">Client-side connection</text>
+        <text x="420" y="143" text-anchor="middle" fill="#ffb3bc" font-size="9.5">terminates client TCP/TLS</text>
+        <rect x="320" y="162" width="200" height="44" rx="8" fill="#1f3a2a" stroke="#1f9d55"/>
+        <text x="420" y="182" text-anchor="middle" fill="#fff" font-size="11">Server-side connection</text>
+        <text x="420" y="197" text-anchor="middle" fill="#9be3b6" font-size="9.5">new TCP/TLS to chosen server</text>
+
+        <rect x="700" y="80" width="120" height="46" rx="8" fill="#e7f6ec" stroke="#1f7a45"/>
+        <text x="760" y="108" text-anchor="middle" font-size="11">Server 1</text>
+        <rect x="700" y="132" width="120" height="46" rx="8" fill="#e7f6ec" stroke="#1f7a45"/>
+        <text x="760" y="160" text-anchor="middle" font-size="11">Server 2</text>
+        <rect x="700" y="184" width="120" height="46" rx="8" fill="#e7f6ec" stroke="#1f7a45"/>
+        <text x="760" y="212" text-anchor="middle" font-size="11">Server 3</text>
+
+        <g stroke="#c8102e" stroke-width="2.5" fill="none">
+          <line x1="140" y1="150" x2="296" y2="150" marker-end="url(#fp1)"/>
+        </g>
+        <g stroke="#1f9d55" stroke-width="2" fill="none" stroke-dasharray="5 3">
+          <line x1="540" y1="184" x2="696" y2="103" marker-end="url(#fp1)"/>
+          <line x1="540" y1="184" x2="696" y2="155" marker-end="url(#fp1)"/>
+          <line x1="540" y1="184" x2="696" y2="207" marker-end="url(#fp1)"/>
+        </g>
+        <text x="218" y="140" text-anchor="middle" font-size="10" fill="#c8102e">TCP/TLS #1</text>
+        <text x="615" y="135" text-anchor="middle" font-size="10" fill="#1f7a45">TCP/TLS #2</text>
+      </svg>
+      <figcaption>Full proxy: BIG-IP terminates the client connection and opens a separate, optimized connection to the chosen server. Because the two are decoupled, it can offload SSL, reuse server connections (OneConnect), inspect/modify L7, and apply security — none of which a packet-forwarding load balancer can do.</figcaption>
+    </figure>
+
+    <h3>The LTM object model — know these cold</h3>
+    <figure>
+      <svg viewBox="0 0 840 320" role="img" aria-label="LTM object model">
+        <defs><marker id="om1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="40" y="130" width="150" height="64" rx="10" fill="#fde7ea" stroke="#c8102e" stroke-width="2"/>
+        <text x="115" y="158" text-anchor="middle" font-weight="700" fill="#9a1024">Virtual Server</text>
+        <text x="115" y="176" text-anchor="middle" font-size="10">VIP:port (e.g. 203.0.113.10:443)</text>
+
+        <rect x="280" y="130" width="150" height="64" rx="10" fill="#eaf2f9" stroke="#2c5f8a" stroke-width="2"/>
+        <text x="355" y="158" text-anchor="middle" font-weight="700" fill="#13539c">Pool</text>
+        <text x="355" y="176" text-anchor="middle" font-size="10">+ LB method + monitor</text>
+
+        <rect x="520" y="50" width="160" height="50" rx="9" fill="#e7f6ec" stroke="#1f7a45"/>
+        <text x="600" y="72" text-anchor="middle" font-size="11" font-weight="600">Member 10.1.1.5:80</text>
+        <text x="600" y="88" text-anchor="middle" font-size="9.5">node:port</text>
+        <rect x="520" y="135" width="160" height="50" rx="9" fill="#e7f6ec" stroke="#1f7a45"/>
+        <text x="600" y="157" text-anchor="middle" font-size="11" font-weight="600">Member 10.1.1.6:80</text>
+        <text x="600" y="173" text-anchor="middle" font-size="9.5">node:port</text>
+        <rect x="520" y="220" width="160" height="50" rx="9" fill="#e7f6ec" stroke="#1f7a45"/>
+        <text x="600" y="242" text-anchor="middle" font-size="11" font-weight="600">Member 10.1.1.7:80</text>
+        <text x="600" y="258" text-anchor="middle" font-size="9.5">node:port</text>
+
+        <rect x="730" y="135" width="90" height="50" rx="9" fill="#fff" stroke="#5a6675" stroke-dasharray="4 3"/>
+        <text x="775" y="157" text-anchor="middle" font-size="10">Node</text>
+        <text x="775" y="172" text-anchor="middle" font-size="9">= the IP</text>
+
+        <g stroke="#c8102e" stroke-width="2" fill="none">
+          <line x1="190" y1="162" x2="276" y2="162" marker-end="url(#om1)"/>
+        </g>
+        <g stroke="#2c5f8a" stroke-width="2" fill="none">
+          <line x1="430" y1="150" x2="516" y2="80" marker-end="url(#om1)"/>
+          <line x1="430" y1="162" x2="516" y2="160" marker-end="url(#om1)"/>
+          <line x1="430" y1="174" x2="516" y2="240" marker-end="url(#om1)"/>
+        </g>
+        <g stroke="#5a6675" stroke-width="1.4" fill="none" stroke-dasharray="3 3">
+          <line x1="680" y1="160" x2="728" y2="160"/>
+        </g>
+        <text x="115" y="220" text-anchor="middle" font-size="9.5" fill="#9a1024">what clients connect to</text>
+        <text x="355" y="220" text-anchor="middle" font-size="9.5" fill="#13539c">a group of members</text>
+      </svg>
+      <figcaption>The LTM object hierarchy. Clients hit the <strong>Virtual Server</strong> (a VIP:port). It points to a <strong>Pool</strong> (which carries the load-balancing method + health monitor). The pool contains <strong>Pool Members</strong> (a node IP + a service port). A <strong>Node</strong> is just the server IP — a member is that node on a specific port, so one node can back several members/pools.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>Object</th><th>Definition</th><th>Interview one-liner</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Virtual Server (VIP)</strong></td><td>The listening IP:port clients connect to; binds profiles, persistence, iRules, SNAT and a default pool.</td><td>"The front door — what DNS points at and clients connect to."</td></tr>
+        <tr><td><strong>Pool</strong></td><td>A logical group of members fronted by one virtual server; holds the load-balancing method and health monitor.</td><td>"The set of servers, plus the rule for picking one."</td></tr>
+        <tr><td><strong>Pool Member</strong></td><td>A node + service port (e.g. 10.1.1.5:80). Health-monitored individually.</td><td>"A specific service on a specific server."</td></tr>
+        <tr><td><strong>Node</strong></td><td>Just the server's IP address; can belong to many members/pools and has its own (ICMP-style) monitor.</td><td>"The server's IP — port-independent."</td></tr>
+        <tr><td><strong>Profile</strong></td><td>Reusable config controlling how a protocol/feature behaves (TCP, HTTP, Client/Server SSL, persistence, OneConnect, compression).</td><td>"Settings objects you attach to a virtual server."</td></tr>
+        <tr><td><strong>Monitor</strong></td><td>A health check (ICMP, TCP, HTTP send/recv string, HTTPS, app-specific) that marks members up/down.</td><td>"How LTM knows a server is alive <em>and</em> serving correctly."</td></tr>
+        <tr><td><strong>SNAT</strong></td><td>Secure/Source NAT — replaces the client source IP so server replies return through BIG-IP.</td><td>"Forces return traffic back through the proxy."</td></tr>
+        <tr><td><strong>iRule</strong></td><td>Event-driven TCL script that inspects/modifies traffic in real time.</td><td>"Code on the wire — do what the GUI can't."</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>What happens to a request, step by step</h3>
+    <ul class="clean">
+      <li>Client opens a connection to the <strong>virtual server</strong> (VIP). BIG-IP terminates the client TCP (and TLS, if SSL profile present).</li>
+      <li>Profiles process the connection (TCP optimization, HTTP parsing); any <strong>iRules</strong> fire on events (e.g. <code>HTTP_REQUEST</code>).</li>
+      <li><strong>Persistence</strong> is checked — if this client already has a sticky record, reuse the same member.</li>
+      <li>Otherwise the <strong>load-balancing method</strong> picks the best <em>healthy</em> member (per the monitor).</li>
+      <li>BIG-IP opens (or reuses, via <strong>OneConnect</strong>) a server-side connection, applies <strong>SNAT</strong> if configured, and forwards the request.</li>
+      <li>The response returns through BIG-IP, where response-side iRules/compression/caching can act, then back to the client.</li>
+    </ul>
+
+    <div class="callout tip">
+      <strong>Interview soundbite:</strong> "LTM is a full proxy, not a router. It terminates the client connection at the virtual server, makes an intelligent layer-4-to-7 decision, then opens its own clean connection to the healthiest pool member. That decoupling is what lets it offload SSL, reuse server connections, run iRules and enforce security — all in one pass."
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 1b — LB METHODS / PROFILES / PERSISTENCE -->
+  <!-- ============================================================ -->
+  <section id="lb-methods">
+    <span class="kicker">Core · 1</span>
+    <h2 class="sec">1b · Load-Balancing Methods, Profiles, Persistence &amp; Monitors</h2>
+
+    <h3>Load-balancing methods (how a member is chosen)</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Method</th><th>How it picks</th><th>Best for</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Round Robin</strong></td><td>Each new connection to the next member in turn.</td><td>Homogeneous servers, simple workloads (the default).</td></tr>
+        <tr><td><strong>Ratio</strong> (member/node)</td><td>Round-robin weighted by a configured ratio.</td><td>Mixed server sizes — send more to the bigger boxes.</td></tr>
+        <tr><td><strong>Least Connections</strong> (member/node)</td><td>The member with the fewest active connections.</td><td>Long-lived/variable connections; uneven session lengths.</td></tr>
+        <tr><td><strong>Fastest</strong></td><td>The member with the fewest outstanding L7 requests (quickest responder).</td><td>Latency-sensitive apps.</td></tr>
+        <tr><td><strong>Observed</strong> / <strong>Predictive</strong></td><td>Dynamic: score from connections over time; Predictive trends the score (improving servers get more).</td><td>Adaptive balancing when server performance varies.</td></tr>
+        <tr><td><strong>Dynamic Ratio</strong></td><td>Ratio derived live from server metrics via SNMP/agents.</td><td>Real-time capacity-aware balancing.</td></tr>
+        <tr><td><strong>Least Sessions / Weighted Least Connections</strong></td><td>Fewest active persistence sessions / connections with weighting.</td><td>Session-heavy apps.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout"><strong>Member vs node variants:</strong> "member" counts at the IP:port level; "node" counts across <em>all</em> ports on that server IP. Pick "node" when a single server runs several monitored services and you want its total load considered.</div>
+
+    <h3>Profiles (the behavior knobs)</h3>
+    <div class="grid2">
+      <div class="card"><h4>Protocol &amp; acceleration</h4>
+        <ul class="clean">
+          <li><strong>TCP</strong> — tuned TCP for client &amp; server sides independently (buffers, congestion control).</li>
+          <li><strong>FastL4</strong> — hardware-accelerated pure L4 path (no full L7 proxy) for max throughput.</li>
+          <li><strong>UDP / FastHTTP</strong> — lightweight protocol handling.</li>
+          <li><strong>OneConnect</strong> — pools &amp; reuses server-side TCP connections across clients, cutting server load.</li>
+          <li><strong>HTTP Compression / Web Acceleration (caching)</strong> — offload work from servers.</li>
+        </ul>
+      </div>
+      <div class="card"><h4>SSL &amp; HTTP</h4>
+        <ul class="clean">
+          <li><strong>Client SSL</strong> — terminates TLS <em>from</em> the client (decrypt).</li>
+          <li><strong>Server SSL</strong> — initiates TLS <em>to</em> the server (re-encrypt).</li>
+          <li><strong>HTTP</strong> — parses/transforms HTTP (headers, redirects, X-Forwarded-For), enables L7 features.</li>
+          <li><strong>Persistence</strong> — see below; attached to the virtual server.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout key"><strong>Profile inheritance:</strong> every profile derives from a parent; you create a child that overrides only what you need. Attaching a Client SSL + Server SSL profile to a virtual server is exactly how you turn on SSL bridging (decrypt then re-encrypt).</div>
+
+    <h3>Persistence (session stickiness)</h3>
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>Method</th><th>Sticks on</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Source Address Affinity</strong></td><td>Client source IP</td><td>Simple; breaks behind mega-proxy/NAT (many users share one IP).</td></tr>
+        <tr><td><strong>Cookie</strong> (insert / rewrite / passive / hash)</td><td>An HTTP cookie BIG-IP manages</td><td>The go-to for web apps; <em>insert</em> needs no server change. Requires HTTP (decrypted) traffic.</td></tr>
+        <tr><td><strong>SSL Session ID</strong></td><td>TLS session ID</td><td>Used when SSL is passed through (not decrypted).</td></tr>
+        <tr><td><strong>Universal / Hash</strong></td><td>Any data you extract via iRule / a hash</td><td>Most flexible — persist on a header, URI token, etc.</td></tr>
+        <tr><td><strong>Destination Address / MSRDP / SIP</strong></td><td>Dest IP or protocol identity</td><td>Protocol-specific stickiness.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout warn"><strong>Why persistence matters:</strong> stateful apps (shopping carts, logged-in sessions) store state on one server. Without persistence, the next request may land on a different member and lose the session. Cookie persistence is usually preferred over source-IP because it survives shared NAT addresses.</div>
+
+    <h3>Health monitors</h3>
+    <ul class="clean">
+      <li><strong>ICMP / Gateway</strong> — is the IP reachable? (node-level liveness).</li>
+      <li><strong>TCP / TCP Half-Open</strong> — does the port accept connections? (half-open = SYN/SYN-ACK then reset; lighter on the server).</li>
+      <li><strong>HTTP / HTTPS</strong> — send a request, match a <em>receive string</em> (e.g. expect <code>200 OK</code> or a body keyword) — proves the <em>application</em>, not just the port, is healthy.</li>
+      <li><strong>Application-specific</strong> — LDAP, SQL, DNS, SIP, external scripted monitors.</li>
+    </ul>
+    <div class="callout tip"><strong>Interview soundbite:</strong> "A TCP monitor tells you the port is open; an HTTP monitor with a receive string tells you the app is actually serving the right content. Always monitor as close to the real user transaction as you can — a server can accept TCP while returning a 500."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 1c — GTM / BIG-IP DNS -->
+  <!-- ============================================================ -->
+  <section id="gtm">
+    <span class="kicker">Core · 1</span>
+    <h2 class="sec">1c · GTM / BIG-IP DNS — Global Server Load Balancing</h2>
+    <p>Where LTM balances servers <em>within</em> a site, <strong>GTM (BIG-IP DNS)</strong> balances traffic <em>across</em> sites/data centers using <strong>DNS</strong>. It is an intelligent, authoritative DNS server: when a client resolves your app's name, GTM returns the IP of the <em>best</em> data center based on health, proximity, capacity and policy.</p>
+
+    <div class="callout key"><strong>The core mental model:</strong> GTM doesn't sit in the traffic path like LTM. It answers the <em>DNS question</em> ("what IP for <code>www.example.com</code>?") with the best answer, then the client connects directly to that site's LTM VIP. GTM steers <em>where</em> the connection goes by controlling the DNS response.</div>
+
+    <h3>The GTM object model</h3>
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>Object</th><th>What it is</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Wide IP</strong></td><td>The FQDN GTM manages (e.g. <code>www.example.com</code>); maps a name to one or more pools with a load-balancing policy.</td></tr>
+        <tr><td><strong>Pool</strong> (GTM)</td><td>A group of <em>virtual servers</em> (typically LTM VIPs) across data centers; carries its own LB method.</td></tr>
+        <tr><td><strong>Pool member / Virtual Server</strong></td><td>A specific LTM VIP (or generic host) in a data center that GTM can hand out.</td></tr>
+        <tr><td><strong>Server</strong></td><td>A device GTM knows about — a BIG-IP (LTM), a third-party LB, or a generic host — grouped into a data center.</td></tr>
+        <tr><td><strong>Data Center</strong></td><td>A logical site; servers and links belong to a data center. Topology/proximity decisions are made at this level.</td></tr>
+        <tr><td><strong>Link</strong></td><td>A WAN/ISP connection from a data center — lets GTM consider link health/cost.</td></tr>
+        <tr><td><strong>Listener</strong></td><td>The IP:53 GTM listens on for DNS queries — this is what makes GTM the authoritative DNS responder.</td></tr>
+        <tr><td><strong>Topology records</strong></td><td>Rules mapping client source (region/subnet/continent) → preferred data center for geo-routing.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>How a GSLB request flows (with iQuery)</h3>
+    <figure>
+      <svg viewBox="0 0 860 380" role="img" aria-label="GTM GSLB architecture">
+        <defs><marker id="g1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#13539c"/></marker>
+        <marker id="g2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+
+        <rect x="30" y="160" width="120" height="60" rx="10" fill="#eaf2f9" stroke="#2c5f8a" stroke-width="2"/>
+        <text x="90" y="186" text-anchor="middle" font-weight="700" fill="#13539c">Client</text>
+        <text x="90" y="204" text-anchor="middle" font-size="9.5">+ local resolver</text>
+
+        <rect x="220" y="150" width="150" height="80" rx="12" fill="#13151a"/>
+        <text x="295" y="180" text-anchor="middle" fill="#fff" font-weight="700">GTM</text>
+        <text x="295" y="197" text-anchor="middle" fill="#cfe0f2" font-size="9.5">(BIG-IP DNS)</text>
+        <text x="295" y="213" text-anchor="middle" fill="#cfe0f2" font-size="9.5">authoritative · Wide IP</text>
+
+        <!-- DC1 -->
+        <rect x="470" y="40" width="350" height="130" rx="12" fill="#fff" stroke="#1f7a45" stroke-width="2"/>
+        <text x="645" y="64" text-anchor="middle" font-weight="700" fill="#1f7a45">DATA CENTER 1 (US-East)</text>
+        <rect x="490" y="78" width="150" height="36" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="565" y="101" text-anchor="middle" font-size="10">LTM VIP .10</text>
+        <rect x="660" y="78" width="140" height="76" rx="7" fill="#e7f6ec" stroke="#1f7a45"/><text x="730" y="102" text-anchor="middle" font-size="10">server farm</text><text x="730" y="118" text-anchor="middle" font-size="9">big3d agent</text>
+        <rect x="490" y="122" width="150" height="32" rx="7" fill="#f4f6f9" stroke="#2c5f8a"/><text x="565" y="143" text-anchor="middle" font-size="9.5">local GTM</text>
+
+        <!-- DC2 -->
+        <rect x="470" y="210" width="350" height="130" rx="12" fill="#fff" stroke="#5a36b0" stroke-width="2"/>
+        <text x="645" y="234" text-anchor="middle" font-weight="700" fill="#5a36b0">DATA CENTER 2 (EU-West)</text>
+        <rect x="490" y="248" width="150" height="36" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="565" y="271" text-anchor="middle" font-size="10">LTM VIP .10</text>
+        <rect x="660" y="248" width="140" height="76" rx="7" fill="#e7f6ec" stroke="#1f7a45"/><text x="730" y="272" text-anchor="middle" font-size="10">server farm</text><text x="730" y="288" text-anchor="middle" font-size="9">big3d agent</text>
+        <rect x="490" y="292" width="150" height="32" rx="7" fill="#f4f6f9" stroke="#2c5f8a"/><text x="565" y="313" text-anchor="middle" font-size="9.5">local GTM</text>
+
+        <g stroke="#13539c" stroke-width="2" fill="none">
+          <line x1="150" y1="190" x2="216" y2="190" marker-end="url(#g1)"/>
+        </g>
+        <text x="183" y="180" text-anchor="middle" font-size="9" fill="#13539c">1. DNS query</text>
+        <g stroke="#c8102e" stroke-width="2" fill="none">
+          <line x1="216" y1="205" x2="152" y2="205" marker-end="url(#g2)"/>
+        </g>
+        <text x="183" y="225" text-anchor="middle" font-size="9" fill="#c8102e">2. best IP</text>
+
+        <!-- iQuery -->
+        <g stroke="#d97706" stroke-width="2" fill="none" stroke-dasharray="5 4">
+          <line x1="370" y1="175" x2="486" y2="96" marker-end="url(#g1)"/>
+          <line x1="370" y1="205" x2="486" y2="266" marker-end="url(#g1)"/>
+        </g>
+        <text x="430" y="120" text-anchor="middle" font-size="9.5" fill="#d97706">iQuery (4353)</text>
+        <text x="430" y="250" text-anchor="middle" font-size="9.5" fill="#d97706">health + metrics</text>
+
+        <!-- client to chosen DC -->
+        <path d="M90,160 C90,30 480,30 560,76" stroke="#1f9d55" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#g1)"/>
+        <text x="300" y="30" text-anchor="middle" font-size="9.5" fill="#1f7a45">3. client connects directly to chosen LTM VIP</text>
+      </svg>
+      <figcaption>GSLB flow: the client's resolver asks GTM (authoritative) for the name; GTM returns the best data center's LTM VIP based on health/proximity/capacity learned over <strong>iQuery</strong> (the proprietary metrics protocol on TCP&nbsp;4353, collected by the <strong>big3d</strong> agent). The client then connects <em>directly</em> to that site's LTM — GTM is out of the data path.</figcaption>
+    </figure>
+
+    <h3>GTM load-balancing is two-tier</h3>
+    <p>GTM decides in two stages, and you set a <strong>Preferred → Alternate → Fallback</strong> chain so it always has a backup method:</p>
+    <ol>
+      <li><strong>Pool selection</strong> (which pool serves this Wide IP) — e.g. Global Availability, Topology, Ratio, Round Robin.</li>
+      <li><strong>Member selection within the pool</strong> (which VIP) — using the pool's preferred/alternate/fallback methods.</li>
+    </ol>
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>GTM LB method</th><th>Decides by</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Round Robin / Ratio</strong></td><td>Even / weighted distribution across sites.</td></tr>
+        <tr><td><strong>Global Availability</strong></td><td>Always the first available member in an ordered list (active/standby site behavior).</td></tr>
+        <tr><td><strong>Topology</strong></td><td>Client geography/source → nearest or designated data center (geo-routing).</td></tr>
+        <tr><td><strong>Completion Rate / QoS / Packet Rate / Kbps</strong></td><td>Live performance metrics gathered via iQuery.</td></tr>
+        <tr><td><strong>VS Capacity / VS Score / Least Connections</strong></td><td>Current load/capacity of the target virtual servers.</td></tr>
+        <tr><td><strong>Static Persist</strong></td><td>Same client source always to the same data center (GSLB stickiness).</td></tr>
+        <tr><td><strong>Return to DNS / Drop Packet / Fallback IP</strong></td><td>Last-resort behaviors when nothing is available.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="callout"><strong>Performance/scale features in BIG-IP DNS:</strong> <strong>DNS Express</strong> answers authoritative queries from RAM (zone transferred in) for massive QPS and DNS-DDoS resilience; <strong>DNS caching</strong> (transparent/resolver/validating) offloads recursion; <strong>DNSSEC</strong> signs responses <em>in real time</em>; and a global <strong>sync group</strong> keeps every GTM's Wide IP config and probe data consistent.</div>
+
+    <div class="callout tip">
+      <strong>Interview soundbite:</strong> "LTM load-balances servers inside one data center; GTM load-balances the data centers themselves, using DNS. GTM is the intelligent authoritative DNS — it learns site health and performance over iQuery and answers each client with the IP of the best site. Then the client connects straight to that site's LTM VIP."
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 1d — SIZING -->
+  <!-- ============================================================ -->
+  <section id="sizing">
+    <span class="kicker">Core · 1</span>
+    <h2 class="sec">1d · Design &amp; Sizing Methodology</h2>
+    <p>The method matters more than any single number — sizing an ADC is about <em>concurrent</em> load, not just bandwidth.</p>
+
+    <h3>Metrics that actually size a BIG-IP</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td><strong>L4 connections/sec (CPS)</strong></td><td>How fast new connections are set up/torn down — often the first ceiling.</td></tr>
+        <tr><td><strong>L7 requests/sec (RPS)</strong></td><td>HTTP transaction rate — sizes the full-proxy/iRule/WAF work.</td></tr>
+        <tr><td><strong>Concurrent connections</strong></td><td>Memory-bound; long-lived sessions (websockets, keep-alive) drive this.</td></tr>
+        <tr><td><strong>SSL TPS + bulk throughput</strong></td><td>TLS handshakes/sec (key exchange) <em>and</em> bulk crypto Gbps — the classic offload bottleneck; hardware-accelerated on appliances.</td></tr>
+        <tr><td><strong>Throughput (Gbps)</strong></td><td>Aggregate L4/L7 data rate.</td></tr>
+        <tr><td><strong>Module overhead</strong></td><td>WAF/APM/AFM consume CPU/RAM — size for modules enabled, not bare LTM.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Six-step design method</h3>
+    <ol>
+      <li><strong>Discover</strong> the apps: protocols, peak CPS/RPS/concurrency, SSL %, payload sizes, persistence needs.</li>
+      <li><strong>Define goals</strong>: latency, RTO/RPO, which modules (LTM only? +WAF? +DNS/GSLB?), single vs multi-site.</li>
+      <li><strong>Choose topology</strong>: one-arm vs two-arm, SNAT strategy, routed vs DSR.</li>
+      <li><strong>Pick redundancy</strong>: HA pair (active/standby or active/active traffic groups), connection mirroring, GSLB for site failover.</li>
+      <li><strong>Size the platform</strong>: to <em>peak with N-1 headroom</em> (a survivor must absorb the failed unit's load) + 3–5 yr growth + module overhead.</li>
+      <li><strong>Validate &amp; grow</strong>: load-test, monitor, leave headroom; VE lets you scale out in cloud.</li>
+    </ol>
+
+    <div class="callout warn"><strong>Accuracy caveat for the interview:</strong> published platform numbers (e.g. "X SSL TPS, Y Gbps") are <em>lab maxima for a single function</em>. Real capacity drops when you stack L7 features, iRules, WAF and SSL together. Always say "size to measured peak with failover headroom, then confirm against the current rSeries/VE datasheet" — never quote a hard model number you're unsure of.</div>
+
+    <div class="callout key"><strong>Sizing the GTM side:</strong> BIG-IP DNS is sized by <strong>DNS queries/sec</strong> (DNS Express dramatically raises this), number of Wide IPs/pools, and DNSSEC signing load — not by application throughput, because it isn't in the data path.</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 1e — UNIQUE -->
+  <!-- ============================================================ -->
+  <section id="unique">
+    <span class="kicker">Core · 1</span>
+    <h2 class="sec">1e · F5 Technology &amp; What Makes It Unique</h2>
+    <div class="grid2">
+      <div class="card"><h4>Full-proxy architecture</h4><p>Independent client- and server-side connections let BIG-IP inspect and act at every layer — the basis for SSL offload, OneConnect, L7 steering and inline security. Packet-based load balancers can't.</p></div>
+      <div class="card"><h4>iRules programmability</h4><p>Event-driven TCL on live traffic — solve problems the vendor never anticipated (custom routing, header rewrites, redirects, security patches in minutes). The classic differentiator.</p></div>
+      <div class="card"><h4>One platform (TMOS)</h4><p>LTM, BIG-IP DNS, Advanced WAF, APM and AFM consolidate on one OS and one management plane — fewer hops, fewer vendors, shared context.</p></div>
+      <div class="card"><h4>Hardware acceleration</h4><p>Purpose-built appliances offload SSL/TLS, compression and DDoS mitigation to dedicated silicon (FPGA/crypto), sustaining throughput general servers can't.</p></div>
+      <div class="card"><h4>LTM + GTM together</h4><p>Local <em>and</em> global load balancing from one vendor, sharing health/metrics over iQuery — seamless site failover and geo-steering.</p></div>
+      <div class="card"><h4>Breadth of form factor</h4><p>Hardware → Virtual Edition → NGINX → F5 Distributed Cloud — the same logic from the data center to Kubernetes to multi-cloud SaaS.</p></div>
+    </div>
+    <div class="callout tip">
+      <strong>Interview soundbite:</strong> "Anyone can spread connections across servers. F5's edge is the full-proxy architecture plus iRules programmability on a single platform — it terminates traffic, understands it at layer 7, and lets you script exactly what happens, while consolidating load balancing, global DNS, WAF and access control in one place."
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 2a — TOPOLOGIES -->
+  <!-- ============================================================ -->
+  <section id="topologies">
+    <span class="kicker">Deployment · 2</span>
+    <h2 class="sec">2a · Deployment Topologies</h2>
+    <p>How you insert BIG-IP into the network determines whether (and how) you need <strong>SNAT</strong>. The golden rule of a full proxy: <em>return traffic must come back through BIG-IP</em>, or the proxy breaks.</p>
+
+    <figure>
+      <svg viewBox="0 0 860 360" role="img" aria-label="Deployment topologies">
+        <defs><marker id="t1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker>
+        <marker id="t2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f7a45"/></marker></defs>
+
+        <!-- two-arm -->
+        <text x="145" y="24" text-anchor="middle" font-weight="700" fill="#13151a">Two-arm (routed / inline)</text>
+        <rect x="20" y="50" width="60" height="34" rx="6" fill="#eaf2f9" stroke="#2c5f8a"/><text x="50" y="72" text-anchor="middle" font-size="10">Client</text>
+        <rect x="110" y="44" width="70" height="46" rx="8" fill="#13151a"/><text x="145" y="71" text-anchor="middle" fill="#fff" font-size="10">BIG-IP</text>
+        <rect x="210" y="50" width="60" height="34" rx="6" fill="#e7f6ec" stroke="#1f7a45"/><text x="240" y="72" text-anchor="middle" font-size="10">Server</text>
+        <line x1="80" y1="67" x2="106" y2="67" stroke="#c8102e" stroke-width="2" marker-end="url(#t1)"/>
+        <line x1="180" y1="67" x2="206" y2="67" stroke="#c8102e" stroke-width="2" marker-end="url(#t1)"/>
+        <text x="145" y="118" text-anchor="middle" font-size="9.5" fill="#5a6675">Servers' gateway = BIG-IP.</text>
+        <text x="145" y="132" text-anchor="middle" font-size="9.5" fill="#5a6675">Return traffic naturally routes back. SNAT optional.</text>
+
+        <!-- one-arm -->
+        <text x="600" y="24" text-anchor="middle" font-weight="700" fill="#13151a">One-arm (SNAT required)</text>
+        <rect x="470" y="50" width="60" height="34" rx="6" fill="#eaf2f9" stroke="#2c5f8a"/><text x="500" y="72" text-anchor="middle" font-size="10">Client</text>
+        <rect x="560" y="44" width="70" height="46" rx="8" fill="#13151a"/><text x="595" y="71" text-anchor="middle" fill="#fff" font-size="10">BIG-IP</text>
+        <rect x="660" y="50" width="60" height="34" rx="6" fill="#e7f6ec" stroke="#1f7a45"/><text x="690" y="72" text-anchor="middle" font-size="10">Server</text>
+        <line x1="530" y1="67" x2="556" y2="67" stroke="#c8102e" stroke-width="2" marker-end="url(#t1)"/>
+        <line x1="630" y1="67" x2="656" y2="67" stroke="#1f7a45" stroke-width="2" marker-end="url(#t2)"/>
+        <text x="600" y="118" text-anchor="middle" font-size="9.5" fill="#5a6675">BIG-IP &amp; servers share a subnet.</text>
+        <text x="600" y="132" text-anchor="middle" font-size="9.5" fill="#5a6675">SNAT rewrites source IP so replies return to BIG-IP.</text>
+
+        <hr/>
+        <line x1="40" y1="160" x2="820" y2="160" stroke="#dce3ec"/>
+
+        <!-- DSR -->
+        <text x="430" y="190" text-anchor="middle" font-weight="700" fill="#13151a">nPath / Direct Server Return (DSR)</text>
+        <rect x="120" y="220" width="70" height="40" rx="7" fill="#eaf2f9" stroke="#2c5f8a"/><text x="155" y="245" text-anchor="middle" font-size="10">Client</text>
+        <rect x="380" y="216" width="80" height="48" rx="8" fill="#13151a"/><text x="420" y="244" text-anchor="middle" fill="#fff" font-size="10">BIG-IP</text>
+        <rect x="640" y="220" width="80" height="40" rx="7" fill="#e7f6ec" stroke="#1f7a45"/><text x="680" y="245" text-anchor="middle" font-size="10">Server</text>
+        <line x1="190" y1="240" x2="376" y2="240" stroke="#c8102e" stroke-width="2" marker-end="url(#t1)"/>
+        <text x="283" y="232" text-anchor="middle" font-size="9" fill="#c8102e">request in via BIG-IP</text>
+        <line x1="460" y1="240" x2="636" y2="240" stroke="#c8102e" stroke-width="2" marker-end="url(#t1)"/>
+        <path d="M680,260 C680,330 155,330 155,262" stroke="#1f7a45" stroke-width="2" fill="none" marker-end="url(#t2)"/>
+        <text x="420" y="322" text-anchor="middle" font-size="9.5" fill="#1f7a45">response returns DIRECTLY to client, bypassing BIG-IP</text>
+        <text x="430" y="300" text-anchor="middle" font-size="9" fill="#5a6675">L4 only · huge asymmetric throughput · no L7 features on the return path</text>
+      </svg>
+      <figcaption>Three classic insertion modes. <strong>Two-arm</strong>: BIG-IP is the servers' gateway, so replies route back naturally. <strong>One-arm</strong>: BIG-IP shares the server subnet, so you <em>must</em> SNAT — otherwise servers reply straight to the client and the asymmetric path breaks the proxy. <strong>DSR</strong>: servers answer the client directly for maximum throughput, but you lose L7 features on the return path.</figcaption>
+    </figure>
+
+    <h3>SNAT — the concept interviewers love to probe</h3>
+    <ul class="clean">
+      <li><strong>The problem:</strong> in a full proxy, if the server sees the <em>client's</em> real source IP and is not using BIG-IP as its gateway, it replies directly to the client — bypassing BIG-IP — and the connection breaks (asymmetric routing).</li>
+      <li><strong>SNAT</strong> replaces the source IP with a BIG-IP-owned address, so the server's reply is forced back through BIG-IP.</li>
+      <li><strong>SNAT Automap</strong> uses a self-IP automatically; a <strong>SNAT Pool</strong> uses a range (needed at scale — one IP runs out of ~64K ports).</li>
+      <li><strong>Trade-off:</strong> servers lose visibility of the real client IP — restore it with the <code>X-Forwarded-For</code> header (HTTP profile) for logging.</li>
+    </ul>
+    <div class="callout tip"><strong>Interview soundbite:</strong> "Use SNAT whenever return traffic wouldn't otherwise come back through BIG-IP — classically in one-arm designs. It guarantees the proxy sees both directions; the cost is the server seeing BIG-IP's IP instead of the client's, which you fix with X-Forwarded-For."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 2b — SETUP -->
+  <!-- ============================================================ -->
+  <section id="setup">
+    <span class="kicker">Deployment · 2</span>
+    <h2 class="sec">2b · Setup &amp; Provisioning Procedure</h2>
+
+    <figure>
+      <svg viewBox="0 0 840 330" role="img" aria-label="Provisioning flow">
+        <defs><marker id="pv1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="20" y="30" width="180" height="56" rx="10" fill="#13151a"/><text x="110" y="54" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1 · Base system</text><text x="110" y="72" text-anchor="middle" fill="#cfe0f2" font-size="9">licence · mgmt IP · NTP/DNS · hostname</text>
+        <rect x="20" y="110" width="180" height="56" rx="10" fill="#2a2f3a"/><text x="110" y="134" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2 · Network (L2/L3)</text><text x="110" y="152" text-anchor="middle" fill="#cfe0f2" font-size="9">VLANs · self IPs · trunks · routes</text>
+        <rect x="20" y="190" width="180" height="56" rx="10" fill="#2c5f8a"/><text x="110" y="214" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3 · Provision modules</text><text x="110" y="232" text-anchor="middle" fill="#cfe0f2" font-size="9">LTM · DNS · WAF · APM</text>
+
+        <rect x="330" y="30" width="180" height="56" rx="10" fill="#9a1024"/><text x="420" y="54" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">4 · Nodes &amp; Pool</text><text x="420" y="72" text-anchor="middle" fill="#ffd9de" font-size="9">members + monitor + LB method</text>
+        <rect x="330" y="110" width="180" height="56" rx="10" fill="#c8102e"/><text x="420" y="134" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">5 · Profiles &amp; SSL</text><text x="420" y="152" text-anchor="middle" fill="#ffd9de" font-size="9">TCP/HTTP · Client/Server SSL · persistence</text>
+        <rect x="330" y="190" width="180" height="56" rx="10" fill="#e21d38"/><text x="420" y="214" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">6 · Virtual Server</text><text x="420" y="232" text-anchor="middle" fill="#ffd9de" font-size="9">VIP:port + pool + profiles + SNAT + iRules</text>
+
+        <rect x="640" y="70" width="180" height="56" rx="10" fill="#1f7a45"/><text x="730" y="94" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">7 · HA (DSC)</text><text x="730" y="112" text-anchor="middle" fill="#d6f5e1" font-size="9">device trust · device group · ConfigSync</text>
+        <rect x="640" y="150" width="180" height="56" rx="10" fill="#0f766e"/><text x="730" y="174" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">8 · GSLB / test</text><text x="730" y="192" text-anchor="middle" fill="#cdeee9" font-size="9">Wide IPs · monitors · failover test</text>
+
+        <g stroke="#c8102e" stroke-width="2" fill="none">
+          <line x1="110" y1="86" x2="110" y2="108" marker-end="url(#pv1)"/>
+          <line x1="110" y1="166" x2="110" y2="188" marker-end="url(#pv1)"/>
+          <line x1="200" y1="218" x2="326" y2="160" marker-end="url(#pv1)"/>
+          <line x1="420" y1="86" x2="420" y2="108" marker-end="url(#pv1)"/>
+          <line x1="420" y1="166" x2="420" y2="188" marker-end="url(#pv1)"/>
+          <line x1="510" y1="160" x2="636" y2="105" marker-end="url(#pv1)"/>
+          <line x1="730" y1="126" x2="730" y2="148" marker-end="url(#pv1)"/>
+        </g>
+      </svg>
+      <figcaption>Standard BIG-IP bring-up: license &amp; base system → network (VLANs/self IPs) → provision modules → build the pool (members + monitor + LB method) → attach profiles &amp; SSL → create the virtual server → set up HA (device service clustering) → layer GSLB and test failover.</figcaption>
+    </figure>
+
+    <div class="callout"><strong>Networking primitives to name:</strong> <strong>VLANs</strong> (L2 segments), <strong>Self IPs</strong> (BIG-IP's own IP on a VLAN — static per device, plus a <strong>floating</strong> self IP shared by the HA pair), <strong>Trunks</strong> (link aggregation), <strong>Route Domains</strong> (overlapping address-space isolation / multi-tenancy), and the <strong>management port</strong> (out-of-band admin, separate from the data plane).</p></div>
+
+    <p>Build it via the <strong>Configuration Utility (GUI)</strong>, the <strong>TMSH</strong> CLI, or automate with <strong>iControl REST / AS3 declarative templates</strong> (and Ansible/Terraform). iApps templates package a whole app's objects into one guided deployment.</p>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 2c — HA -->
+  <!-- ============================================================ -->
+  <section id="ha">
+    <span class="kicker">Deployment · 2</span>
+    <h2 class="sec">2c · High Availability — Device Service Clustering (DSC)</h2>
+    <p>F5 HA is built on <strong>Device Service Clustering</strong>. Three concepts do the work: <strong>Device Trust</strong>, <strong>Device Groups</strong>, and <strong>Traffic Groups</strong>. Modern BIG-IP HA is <em>not</em> a simple active/passive box — it's per-object failover via traffic groups.</p>
+
+    <figure>
+      <svg viewBox="0 0 820 330" role="img" aria-label="Device service clustering HA">
+        <defs><marker id="ha1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="330" y="20" width="160" height="40" rx="9" fill="#eaf2f9" stroke="#2c5f8a" stroke-width="2"/>
+        <text x="410" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#13539c">Clients → Floating VIP</text>
+        <text x="410" y="53" text-anchor="middle" font-size="9.5">203.0.113.10 (lives in Traffic Group 1)</text>
+
+        <rect x="60" y="110" width="300" height="180" rx="14" fill="#fff" stroke="#1f7a45" stroke-width="2"/>
+        <text x="210" y="134" text-anchor="middle" font-weight="700" fill="#1f7a45">BIG-IP A — ACTIVE for TG1</text>
+        <rect x="80" y="146" width="260" height="34" rx="7" fill="#e7f6ec" stroke="#1f9d55"/><text x="210" y="168" text-anchor="middle" font-size="10">Traffic Group 1 (floating VIP/self IP/SNAT)</text>
+        <rect x="80" y="186" width="260" height="30" rx="7" fill="#f4f6f9" stroke="#2c5f8a"/><text x="210" y="206" text-anchor="middle" font-size="9.5">Traffic Group 2 — standby here</text>
+        <rect x="80" y="222" width="260" height="56" rx="7" fill="#fafafa" stroke="#dce3ec"/><text x="210" y="244" text-anchor="middle" font-size="9.5">config (ConfigSync) · connection mirror</text><text x="210" y="262" text-anchor="middle" font-size="9.5">non-floating self IP (static)</text>
+
+        <rect x="460" y="110" width="300" height="180" rx="14" fill="#fff" stroke="#5a6675" stroke-width="2"/>
+        <text x="610" y="134" text-anchor="middle" font-weight="700" fill="#5a6675">BIG-IP B — STANDBY for TG1</text>
+        <rect x="480" y="146" width="260" height="34" rx="7" fill="#f4f6f9" stroke="#2c5f8a"/><text x="610" y="168" text-anchor="middle" font-size="10">Traffic Group 1 — standby here</text>
+        <rect x="480" y="186" width="260" height="30" rx="7" fill="#e7f6ec" stroke="#1f9d55"/><text x="610" y="206" text-anchor="middle" font-size="9.5">Traffic Group 2 — ACTIVE here (active/active)</text>
+        <rect x="480" y="222" width="260" height="56" rx="7" fill="#fafafa" stroke="#dce3ec"/><text x="610" y="244" text-anchor="middle" font-size="9.5">config (ConfigSync) · connection mirror</text><text x="610" y="262" text-anchor="middle" font-size="9.5">non-floating self IP (static)</text>
+
+        <g stroke="#c8102e" stroke-width="2" fill="none">
+          <line x1="380" y1="60" x2="240" y2="108" marker-end="url(#ha1)"/>
+        </g>
+        <g stroke="#d97706" stroke-width="2.5" fill="none" stroke-dasharray="6 4">
+          <line x1="360" y1="200" x2="458" y2="200"/>
+        </g>
+        <text x="410" y="192" text-anchor="middle" font-size="9.5" fill="#d97706">network failover</text>
+        <text x="410" y="216" text-anchor="middle" font-size="9.5" fill="#d97706">heartbeat + ConfigSync + mirroring</text>
+      </svg>
+      <figcaption>Device Service Clustering. The floating VIP belongs to <strong>Traffic Group 1</strong>, active on BIG-IP A; if A fails, TG1 (its floating VIP/self IP/SNAT) moves to B and clients never reconfigure. Running TG2 active on B gives <strong>active/active</strong> — both boxes carry load while each backs up the other. ConfigSync replicates config; connection mirroring replicates live state for non-disruptive failover.</figcaption>
+    </figure>
+
+    <h3>The three building blocks</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Concept</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Device Trust</strong></td><td>Devices exchange certificates to form a <em>trust domain</em> — the prerequisite for any sync or failover.</td></tr>
+        <tr><td><strong>Device Group — Sync-Failover</strong></td><td>Up to 8 devices that sync config <em>and</em> can fail traffic groups over to each other.</td></tr>
+        <tr><td><strong>Device Group — Sync-Only</strong></td><td>Sync configuration only (e.g. shared policies) with no failover relationship.</td></tr>
+        <tr><td><strong>Traffic Group</strong></td><td>A movable bundle of <em>floating</em> objects (VIPs, floating self IPs, SNATs). Active on exactly one device at a time; failover moves the whole group. Multiple traffic groups → active/active.</td></tr>
+        <tr><td><strong>ConfigSync</strong></td><td>Replicates configuration across the device group (manual or automatic).</td></tr>
+        <tr><td><strong>Connection / Persistence Mirroring</strong></td><td>Real-time replication of connection &amp; persistence state so failover is <em>non-disruptive</em> (existing sessions survive). Costs resources — mirror only critical VIPs.</td></tr>
+        <tr><td><strong>MAC Masquerade</strong></td><td>A shared virtual MAC for a traffic group → faster failover (no waiting for ARP caches to update).</td></tr>
+        <tr><td><strong>HA Group</strong></td><td>Failover driven by a health <em>score</em> (of trunks/pools/VLANs) rather than just device-up/down — fail over when capacity degrades, not only when a box dies.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Failover detection</h3>
+    <ul class="clean">
+      <li><strong>Network failover</strong> — heartbeat over the network (unicast/multicast); <em>required</em> for device groups larger than two.</li>
+      <li><strong>Hardwired failover</strong> — a dedicated serial cable between two devices (fast, but two-device only).</li>
+      <li>Use <strong>redundant heartbeat paths</strong> to avoid split-brain (both devices going active).</li>
+    </ul>
+
+    <div class="callout warn"><strong>Floating vs non-floating self IP:</strong> each device has a <em>static</em> self IP that never moves (for its own management/health), plus a <em>floating</em> self IP that belongs to a traffic group and moves on failover. Servers often use the floating self IP as their gateway so the path follows the active device.</div>
+
+    <div class="callout tip"><strong>Interview soundbite:</strong> "F5 HA isn't just active/passive — it's traffic-group based. A traffic group is a bundle of floating objects active on one device; failover moves the bundle, not the box. Run two traffic groups split across two devices and you get active/active. Add connection mirroring and existing sessions survive a failover."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 2d — GSLB DR -->
+  <!-- ============================================================ -->
+  <section id="gslb-dr">
+    <span class="kicker">Deployment · 2</span>
+    <h2 class="sec">2d · Multi-Site GSLB &amp; Disaster Recovery</h2>
+    <p>LTM HA protects against a <em>box</em> failure within a site; <strong>GTM/GSLB</strong> protects against a <em>whole site</em> failure and steers users to the best site. They layer together.</p>
+
+    <figure>
+      <svg viewBox="0 0 840 360" role="img" aria-label="Multi-site GSLB DR">
+        <defs><marker id="dr1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#13539c"/></marker>
+        <marker id="dr2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="340" y="14" width="160" height="44" rx="10" fill="#13151a"/><text x="420" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">www.example.com</text><text x="420" y="50" text-anchor="middle" fill="#cfe0f2" font-size="9">Wide IP · GTM sync group</text>
+
+        <!-- Site A -->
+        <rect x="30" y="100" width="340" height="220" rx="14" fill="#fff" stroke="#1f7a45" stroke-width="2"/>
+        <text x="200" y="124" text-anchor="middle" font-weight="700" fill="#1f7a45">SITE A — Primary</text>
+        <rect x="50" y="138" width="300" height="34" rx="7" fill="#f4f6f9" stroke="#2c5f8a"/><text x="200" y="160" text-anchor="middle" font-size="10">GTM-A (authoritative DNS · iQuery)</text>
+        <rect x="50" y="180" width="140" height="46" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="120" y="200" text-anchor="middle" font-size="9.5">LTM HA pair</text><text x="120" y="216" text-anchor="middle" font-size="9.5">VIP (active/standby)</text>
+        <rect x="210" y="180" width="140" height="46" rx="7" fill="#e7f6ec" stroke="#1f7a45"/><text x="280" y="200" text-anchor="middle" font-size="9.5">server farm</text><text x="280" y="216" text-anchor="middle" font-size="9.5">big3d</text>
+        <rect x="50" y="236" width="300" height="40" rx="7" fill="#fafafa" stroke="#dce3ec"/><text x="200" y="261" text-anchor="middle" font-size="9.5">Advanced WAF · SNAT · persistence</text>
+
+        <!-- Site B -->
+        <rect x="470" y="100" width="340" height="220" rx="14" fill="#fff" stroke="#5a36b0" stroke-width="2"/>
+        <text x="640" y="124" text-anchor="middle" font-weight="700" fill="#5a36b0">SITE B — DR / Active</text>
+        <rect x="490" y="138" width="300" height="34" rx="7" fill="#f4f6f9" stroke="#2c5f8a"/><text x="640" y="160" text-anchor="middle" font-size="10">GTM-B (synced peer · iQuery)</text>
+        <rect x="490" y="180" width="140" height="46" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="560" y="200" text-anchor="middle" font-size="9.5">LTM HA pair</text><text x="560" y="216" text-anchor="middle" font-size="9.5">VIP (active/standby)</text>
+        <rect x="650" y="180" width="140" height="46" rx="7" fill="#e7f6ec" stroke="#1f7a45"/><text x="720" y="200" text-anchor="middle" font-size="9.5">server farm</text><text x="720" y="216" text-anchor="middle" font-size="9.5">big3d</text>
+        <rect x="490" y="236" width="300" height="40" rx="7" fill="#fafafa" stroke="#dce3ec"/><text x="640" y="261" text-anchor="middle" font-size="9.5">Advanced WAF · SNAT · persistence</text>
+
+        <g stroke="#13539c" stroke-width="2" fill="none">
+          <line x1="380" y1="50" x2="210" y2="136" marker-end="url(#dr1)"/>
+          <line x1="460" y1="50" x2="630" y2="136" marker-end="url(#dr1)"/>
+        </g>
+        <g stroke="#d97706" stroke-width="2.5" fill="none" stroke-dasharray="6 4">
+          <line x1="350" y1="155" x2="490" y2="155"/>
+        </g>
+        <text x="420" y="148" text-anchor="middle" font-size="9.5" fill="#d97706">iQuery + GTM sync</text>
+      </svg>
+      <figcaption>Layered resilience: within each site, LTM <strong>HA pairs</strong> survive box failure; across sites, <strong>GTM</strong> (synced over iQuery) answers the Wide IP with the healthiest/nearest site. Configure the Wide IP for <strong>Global Availability</strong> (active/standby DR) or <strong>Topology/Ratio</strong> (active/active geo or weighted). If Site A's VIP goes down, GTM stops handing out its IP and resolves clients to Site B.</figcaption>
+    </figure>
+
+    <div class="grid2">
+      <div class="card"><h4>Active / Standby (DR)</h4><p>Wide IP uses <strong>Global Availability</strong> — always return Site A while it's healthy; only return Site B when A is down. Simple disaster recovery.</p></div>
+      <div class="card"><h4>Active / Active (geo)</h4><p>Wide IP uses <strong>Topology</strong> (route each region to its nearest site) or <strong>Ratio</strong> (split load) — both sites serve, with automatic removal of an unhealthy one.</p></div>
+    </div>
+
+    <div class="callout warn"><strong>The DNS caveat (always raise this):</strong> GSLB failover speed is bounded by <strong>DNS TTL</strong> and client/resolver caching — clients holding a cached answer won't re-query until the TTL expires. Use short TTLs on GSLB-managed names (and remember some resolvers ignore very low TTLs). This is the GSLB equivalent of "DNS is eventually-consistent."</div>
+
+    <div class="callout tip"><strong>Interview soundbite:</strong> "Local HA and global GSLB solve different blast radii. An LTM HA pair rides out a single appliance failure inside a site; GTM rides out an entire site failing and steers users to the best remaining one — but only as fast as DNS TTLs allow, so keep TTLs low on GSLB names."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 2e — iRULES -->
+  <!-- ============================================================ -->
+  <section id="irules">
+    <span class="kicker">Deployment · 2</span>
+    <h2 class="sec">2e · iRules &amp; Programmability — Deep Dive</h2>
+    <p>iRules are F5's signature capability: <strong>event-driven TCL scripts</strong> that run inside TMM on live traffic. They let you inspect and manipulate connections at L4–L7 in ways the GUI can't express.</p>
+
+    <figure>
+      <svg viewBox="0 0 840 250" role="img" aria-label="iRule event flow">
+        <defs><marker id="ir1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="20" y="100" width="120" height="48" rx="9" fill="#eaf2f9" stroke="#2c5f8a"/><text x="80" y="122" text-anchor="middle" font-size="10" font-weight="600">CLIENT_</text><text x="80" y="138" text-anchor="middle" font-size="10" font-weight="600">ACCEPTED</text>
+        <rect x="180" y="100" width="120" height="48" rx="9" fill="#fde7ea" stroke="#c8102e"/><text x="240" y="122" text-anchor="middle" font-size="10" font-weight="600">HTTP_</text><text x="240" y="138" text-anchor="middle" font-size="10" font-weight="600">REQUEST</text>
+        <rect x="340" y="100" width="120" height="48" rx="9" fill="#fff3e6" stroke="#d97706"/><text x="400" y="122" text-anchor="middle" font-size="10" font-weight="600">LB_SELECTED</text><text x="400" y="138" text-anchor="middle" font-size="9">pool/member pick</text>
+        <rect x="500" y="100" width="120" height="48" rx="9" fill="#e7f6ec" stroke="#1f7a45"/><text x="560" y="122" text-anchor="middle" font-size="10" font-weight="600">SERVER_</text><text x="560" y="138" text-anchor="middle" font-size="10" font-weight="600">CONNECTED</text>
+        <rect x="660" y="100" width="120" height="48" rx="9" fill="#ece7fb" stroke="#5a36b0"/><text x="720" y="122" text-anchor="middle" font-size="10" font-weight="600">HTTP_</text><text x="720" y="138" text-anchor="middle" font-size="10" font-weight="600">RESPONSE</text>
+        <g stroke="#c8102e" stroke-width="2" fill="none">
+          <line x1="140" y1="124" x2="176" y2="124" marker-end="url(#ir1)"/>
+          <line x1="300" y1="124" x2="336" y2="124" marker-end="url(#ir1)"/>
+          <line x1="460" y1="124" x2="496" y2="124" marker-end="url(#ir1)"/>
+          <line x1="620" y1="124" x2="656" y2="124" marker-end="url(#ir1)"/>
+        </g>
+        <text x="400" y="60" text-anchor="middle" font-size="11" fill="#13151a" font-weight="700">Connection lifecycle → iRule events fire in order</text>
+        <text x="400" y="190" text-anchor="middle" font-size="9.5" fill="#5a6675">At each event you can read/rewrite headers, choose a pool, redirect, drop, log, or call out — then let traffic continue.</text>
+      </svg>
+      <figcaption>iRules hook the connection lifecycle. Each event (CLIENT_ACCEPTED → HTTP_REQUEST → LB_SELECTED → SERVER_CONNECTED → HTTP_RESPONSE) is a point where your TCL runs and can alter what happens next.</figcaption>
+    </figure>
+
+    <h3>A canonical example — route by URI and force HTTPS</h3>
+    <pre><code>when HTTP_REQUEST {
+    # send /api traffic to the API pool, everything else to web pool
+    if { [HTTP::uri] starts_with "/api" } {
+        pool api_pool
+    } else {
+        pool web_pool
+    }
+    # redirect any cleartext request to HTTPS
+    if { [TCP::local_port] == 80 } {
+        HTTP::redirect "https://[HTTP::host][HTTP::uri]"
+    }
+}</code></pre>
+
+    <div class="grid2">
+      <div class="card"><h4>What iRules are great for</h4>
+        <ul class="clean">
+          <li>Content switching (route by URI/host/header/cookie).</li>
+          <li>Header insertion/rewrite, redirects, maintenance pages.</li>
+          <li>Emergency "virtual patch" of an app vulnerability in minutes.</li>
+          <li>Custom persistence, logging, and traffic shaping.</li>
+        </ul>
+      </div>
+      <div class="card"><h4>iRules vs LTM Policies vs iApps</h4>
+        <ul class="clean">
+          <li><strong>LTM Policies (CPM)</strong> — rule-based steering with <em>no code</em>; faster &amp; easier to audit for common cases.</li>
+          <li><strong>iRules</strong> — full programmability when logic exceeds what policies express.</li>
+          <li><strong>iApps / AS3</strong> — templated, repeatable deployment of whole app stacks.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout warn"><strong>Caveat to mention:</strong> iRules run per-connection in the data path — poorly written ones cost CPU/latency. Best practice: prefer LTM Policies for simple steering, keep iRules tight, and test under load.</div>
+    <div class="callout tip"><strong>Interview soundbite:</strong> "iRules are why F5 wins the hard problems — event-driven TCL on live traffic lets you do anything from content switching to virtually patching a vulnerability before the app team can. For simple steering I'd reach for an LTM Policy first; iRules are for logic the GUI can't express."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 3a — SSL -->
+  <!-- ============================================================ -->
+  <section id="ssl">
+    <span class="kicker">Security · 3</span>
+    <h2 class="sec">3a · SSL/TLS Offload, Bridging &amp; Passthrough</h2>
+    <p>Because BIG-IP is a full proxy, it can terminate TLS. There are three models, and choosing between them is a classic interview question.</p>
+
+    <figure>
+      <svg viewBox="0 0 840 320" role="img" aria-label="SSL offload bridging passthrough">
+        <defs><marker id="ss1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#5a6675"/></marker></defs>
+        <!-- offload -->
+        <text x="140" y="26" text-anchor="middle" font-weight="700" fill="#13151a">SSL Offload (termination)</text>
+        <rect x="20" y="44" width="56" height="34" rx="6" fill="#eaf2f9" stroke="#2c5f8a"/><text x="48" y="66" text-anchor="middle" font-size="9">Client</text>
+        <rect x="112" y="40" width="60" height="42" rx="7" fill="#13151a"/><text x="142" y="65" text-anchor="middle" fill="#fff" font-size="9">BIG-IP</text>
+        <rect x="208" y="44" width="56" height="34" rx="6" fill="#e7f6ec" stroke="#1f7a45"/><text x="236" y="66" text-anchor="middle" font-size="9">Server</text>
+        <line x1="76" y1="61" x2="108" y2="61" stroke="#c8102e" stroke-width="3" marker-end="url(#ss1)"/>
+        <line x1="172" y1="61" x2="204" y2="61" stroke="#1f9d55" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#ss1)"/>
+        <text x="92" y="100" text-anchor="middle" font-size="8.5" fill="#c8102e">HTTPS (encrypted)</text>
+        <text x="190" y="100" text-anchor="middle" font-size="8.5" fill="#1f7a45">HTTP (clear)</text>
+
+        <!-- bridging -->
+        <text x="420" y="26" text-anchor="middle" font-weight="700" fill="#13151a">SSL Bridging (re-encrypt)</text>
+        <rect x="300" y="44" width="56" height="34" rx="6" fill="#eaf2f9" stroke="#2c5f8a"/><text x="328" y="66" text-anchor="middle" font-size="9">Client</text>
+        <rect x="392" y="40" width="60" height="42" rx="7" fill="#13151a"/><text x="422" y="65" text-anchor="middle" fill="#fff" font-size="9">BIG-IP</text>
+        <rect x="488" y="44" width="56" height="34" rx="6" fill="#e7f6ec" stroke="#1f7a45"/><text x="516" y="66" text-anchor="middle" font-size="9">Server</text>
+        <line x1="356" y1="61" x2="388" y2="61" stroke="#c8102e" stroke-width="3" marker-end="url(#ss1)"/>
+        <line x1="452" y1="61" x2="484" y2="61" stroke="#c8102e" stroke-width="3" marker-end="url(#ss1)"/>
+        <text x="372" y="100" text-anchor="middle" font-size="8.5" fill="#c8102e">HTTPS</text>
+        <text x="500" y="100" text-anchor="middle" font-size="8.5" fill="#c8102e">HTTPS (re-encrypted)</text>
+
+        <!-- passthrough -->
+        <text x="700" y="26" text-anchor="middle" font-weight="700" fill="#13151a">SSL Passthrough</text>
+        <rect x="600" y="44" width="56" height="34" rx="6" fill="#eaf2f9" stroke="#2c5f8a"/><text x="628" y="66" text-anchor="middle" font-size="9">Client</text>
+        <rect x="690" y="40" width="60" height="42" rx="7" fill="#2a2f3a"/><text x="720" y="65" text-anchor="middle" fill="#fff" font-size="9">BIG-IP</text>
+        <rect x="772" y="44" width="56" height="34" rx="6" fill="#e7f6ec" stroke="#1f7a45"/><text x="800" y="66" text-anchor="middle" font-size="9">Server</text>
+        <line x1="656" y1="61" x2="686" y2="61" stroke="#c8102e" stroke-width="3" marker-end="url(#ss1)"/>
+        <line x1="750" y1="61" x2="770" y2="61" stroke="#c8102e" stroke-width="3" marker-end="url(#ss1)"/>
+        <text x="714" y="100" text-anchor="middle" font-size="8.5" fill="#c8102e">encrypted end-to-end (not decrypted)</text>
+
+        <line x1="40" y1="135" x2="800" y2="135" stroke="#dce3ec"/>
+        <text x="420" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#13151a">Trade-offs</text>
+        <text x="140" y="186" text-anchor="middle" font-size="9.5" fill="#5a6675">Offloads crypto from servers;</text>
+        <text x="140" y="202" text-anchor="middle" font-size="9.5" fill="#5a6675">L7/WAF can see traffic; backend</text>
+        <text x="140" y="218" text-anchor="middle" font-size="9.5" fill="#5a6675">is cleartext (keep it trusted).</text>
+        <text x="420" y="186" text-anchor="middle" font-size="9.5" fill="#5a6675">Full L7 visibility AND encryption</text>
+        <text x="420" y="202" text-anchor="middle" font-size="9.5" fill="#5a6675">end-to-end; double crypto cost.</text>
+        <text x="420" y="218" text-anchor="middle" font-size="9.5" fill="#5a6675">Best for compliance + inspection.</text>
+        <text x="700" y="186" text-anchor="middle" font-size="9.5" fill="#5a6675">Lowest BIG-IP cost; no decryption,</text>
+        <text x="700" y="202" text-anchor="middle" font-size="9.5" fill="#5a6675">so NO L7 features/WAF and only</text>
+        <text x="700" y="218" text-anchor="middle" font-size="9.5" fill="#5a6675">SSL-session-ID persistence.</text>
+      </svg>
+      <figcaption>Three TLS handling models. <strong>Offload</strong>: decrypt at BIG-IP, cleartext to servers (offloads crypto, enables L7/WAF). <strong>Bridging</strong>: decrypt then re-encrypt (inspection + end-to-end encryption — the common secure choice). <strong>Passthrough</strong>: never decrypt (cheapest, but you forfeit all L7 intelligence and WAF).</figcaption>
+    </figure>
+
+    <h3>How the profiles map to each model</h3>
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>Model</th><th>Profiles on the virtual server</th><th>L7/WAF possible?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Offload</strong></td><td>Client SSL only</td><td>Yes (server side is clear)</td></tr>
+        <tr><td><strong>Bridging</strong></td><td>Client SSL + Server SSL</td><td>Yes (decrypted in the middle)</td></tr>
+        <tr><td><strong>Passthrough</strong></td><td>None (L4 / FastL4)</td><td>No</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout key"><strong>Why offload at the ADC at all?</strong> TLS handshakes are CPU-expensive (asymmetric key exchange). Centralizing crypto on hardware-accelerated BIG-IP frees server CPU, simplifies certificate management (one place), and — crucially — lets WAF and iRules see plaintext to make decisions. F5 also supports SSL Orchestrator to steer decrypted traffic through a chain of inspection devices.</div>
+    <div class="callout tip"><strong>Interview soundbite:</strong> "Offload trades backend confidentiality for performance and visibility; bridging keeps it encrypted end-to-end at the cost of double crypto; passthrough is cheapest but blinds you to L7. For a regulated app I'd bridge — decrypt to inspect with WAF, then re-encrypt to the server."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 3b — WAF -->
+  <!-- ============================================================ -->
+  <section id="waf">
+    <span class="kicker">Security · 3</span>
+    <h2 class="sec">3b · Application Security — Advanced WAF (ASM)</h2>
+    <p>Because BIG-IP already terminates and decrypts traffic, it's the natural place for a <strong>Web Application Firewall</strong>. F5 Advanced WAF (formerly ASM) protects against the OWASP Top 10, bots and L7 DDoS.</p>
+
+    <figure>
+      <svg viewBox="0 0 820 250" role="img" aria-label="WAF positive and negative security">
+        <defs><marker id="wf1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="30" y="100" width="120" height="50" rx="9" fill="#eaf2f9" stroke="#2c5f8a"/><text x="90" y="130" text-anchor="middle" font-size="11">Requests</text>
+        <rect x="300" y="60" width="240" height="130" rx="12" fill="#fde7ea" stroke="#c8102e" stroke-width="2"/>
+        <text x="420" y="84" text-anchor="middle" font-weight="700" fill="#9a1024">Advanced WAF</text>
+        <rect x="318" y="96" width="204" height="38" rx="7" fill="#fff" stroke="#c8102e"/><text x="420" y="113" text-anchor="middle" font-size="9.5" font-weight="600">Negative model: signatures</text><text x="420" y="127" text-anchor="middle" font-size="9">block known attacks (SQLi, XSS…)</text>
+        <rect x="318" y="140" width="204" height="40" rx="7" fill="#fff" stroke="#1f7a45"/><text x="420" y="158" text-anchor="middle" font-size="9.5" font-weight="600">Positive model: allow-list</text><text x="420" y="172" text-anchor="middle" font-size="9">only what the app legitimately expects</text>
+        <rect x="690" y="100" width="110" height="50" rx="9" fill="#e7f6ec" stroke="#1f7a45"/><text x="745" y="130" text-anchor="middle" font-size="11">App server</text>
+        <g stroke="#c8102e" stroke-width="2" fill="none">
+          <line x1="150" y1="125" x2="296" y2="125" marker-end="url(#wf1)"/>
+          <line x1="540" y1="125" x2="686" y2="125" marker-end="url(#wf1)"/>
+        </g>
+        <text x="223" y="115" text-anchor="middle" font-size="9" fill="#c8102e">inspect L7</text>
+        <text x="615" y="115" text-anchor="middle" font-size="9" fill="#1f7a45">clean traffic only</text>
+      </svg>
+      <figcaption>Advanced WAF combines a <strong>negative security model</strong> (attack signatures — block what's known-bad) with a <strong>positive security model</strong> (learn/allow only legitimate parameters, URLs and methods — block everything else). The positive model catches zero-days the signatures don't know.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>Capability</th><th>What it stops</th></tr></thead>
+      <tbody>
+        <tr><td><strong>OWASP Top 10 / signatures</strong></td><td>SQL injection, XSS, command injection, path traversal — negative model.</td></tr>
+        <tr><td><strong>Positive security (allow-list)</strong></td><td>Anything outside the learned/declared app behavior — including unknown zero-days.</td></tr>
+        <tr><td><strong>Bot Defense</strong></td><td>Credential stuffing, scraping, automated abuse — distinguishes humans from bots.</td></tr>
+        <tr><td><strong>L7 DDoS</strong></td><td>Application-layer floods (HTTP GET/POST floods) via behavioral analytics.</td></tr>
+        <tr><td><strong>API security</strong></td><td>Enforces schema on REST/JSON/XML; protects API endpoints.</td></tr>
+        <tr><td><strong>Brute-force / credential protection</strong></td><td>Login-page abuse; can add DataSafe (client-side field encryption).</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout tip"><strong>Interview soundbite:</strong> "A network firewall checks ports and IPs; a WAF reads the HTTP request itself. F5 Advanced WAF pairs signatures (block known attacks) with a positive model (only allow what the app legitimately expects) — and because it lives in the same proxy that already decrypts TLS, it inspects without an extra hop."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 3c — ATTACKS -->
+  <!-- ============================================================ -->
+  <section id="attacks">
+    <span class="kicker">Security · 3</span>
+    <h2 class="sec">3c · How Attacks Hit Applications — and Where F5 Sits</h2>
+    <p>The ADC sits at the exact chokepoint where attacks must pass, which is why it doubles as an enforcement point across multiple layers.</p>
+
+    <figure>
+      <svg viewBox="0 0 840 320" role="img" aria-label="Layered attack defense">
+        <defs><marker id="at1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="20" y="130" width="110" height="50" rx="9" fill="#3a2b2e" stroke="#e21d38"/><text x="75" y="152" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Internet</text><text x="75" y="168" text-anchor="middle" fill="#ffb3bc" font-size="9">attackers + users</text>
+
+        <rect x="200" y="40" width="160" height="50" rx="9" fill="#fde7ea" stroke="#c8102e"/><text x="280" y="62" text-anchor="middle" font-size="10" font-weight="700">L3/4 DDoS</text><text x="280" y="78" text-anchor="middle" font-size="9">→ AFM / DDoS Hybrid Defender</text>
+        <rect x="200" y="110" width="160" height="50" rx="9" fill="#fff3e6" stroke="#d97706"/><text x="280" y="132" text-anchor="middle" font-size="10" font-weight="700">DNS DDoS</text><text x="280" y="148" text-anchor="middle" font-size="9">→ BIG-IP DNS / DNS Express</text>
+        <rect x="200" y="180" width="160" height="50" rx="9" fill="#e3f0fb" stroke="#13539c"/><text x="280" y="202" text-anchor="middle" font-size="10" font-weight="700">TLS / cert abuse</text><text x="280" y="218" text-anchor="middle" font-size="9">→ SSL termination + ciphers</text>
+        <rect x="200" y="250" width="160" height="50" rx="9" fill="#ece7fb" stroke="#5a36b0"/><text x="280" y="272" text-anchor="middle" font-size="10" font-weight="700">L7 / OWASP / bots</text><text x="280" y="288" text-anchor="middle" font-size="9">→ Advanced WAF + Bot Defense</text>
+
+        <rect x="470" y="120" width="170" height="80" rx="12" fill="#13151a"/><text x="555" y="150" text-anchor="middle" fill="#fff" font-weight="700">BIG-IP</text><text x="555" y="170" text-anchor="middle" fill="#cfe0f2" font-size="9.5">one full-proxy chokepoint</text><text x="555" y="186" text-anchor="middle" fill="#cfe0f2" font-size="9.5">AFM · DNS · WAF · APM</text>
+
+        <rect x="710" y="130" width="110" height="60" rx="10" fill="#e7f6ec" stroke="#1f7a45"/><text x="765" y="156" text-anchor="middle" font-size="10" font-weight="700">App / data</text><text x="765" y="174" text-anchor="middle" font-size="9">protected</text>
+
+        <g stroke="#c8102e" stroke-width="1.8" fill="none">
+          <line x1="130" y1="150" x2="196" y2="65" marker-end="url(#at1)"/>
+          <line x1="130" y1="155" x2="196" y2="135" marker-end="url(#at1)"/>
+          <line x1="130" y1="160" x2="196" y2="205" marker-end="url(#at1)"/>
+          <line x1="130" y1="165" x2="196" y2="275" marker-end="url(#at1)"/>
+          <line x1="360" y1="65" x2="468" y2="135" marker-end="url(#at1)"/>
+          <line x1="360" y1="135" x2="468" y2="150" marker-end="url(#at1)"/>
+          <line x1="360" y1="205" x2="468" y2="165" marker-end="url(#at1)"/>
+          <line x1="360" y1="275" x2="468" y2="185" marker-end="url(#at1)"/>
+          <line x1="640" y1="160" x2="706" y2="160" marker-end="url(#at1)"/>
+        </g>
+      </svg>
+      <figcaption>Every layer of attack converges on the same full-proxy chokepoint. F5 mitigates each with the matching module — AFM/DDoS Hybrid Defender for L3/4 floods, BIG-IP DNS for DNS DDoS, SSL termination for TLS abuse, and Advanced WAF + Bot Defense for application-layer attacks — so clean traffic reaches the app.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>Attack class</th><th>Example</th><th>F5 defense</th></tr></thead>
+      <tbody>
+        <tr><td>Volumetric / protocol DDoS (L3/4)</td><td>SYN flood, UDP flood, amplification</td><td>AFM, DDoS Hybrid Defender, hardware SYN-cookie offload</td></tr>
+        <tr><td>DNS attacks</td><td>DNS flood, NXDOMAIN/water-torture, amplification</td><td>BIG-IP DNS + DNS Express (RAM-served), response-rate controls, DNSSEC</td></tr>
+        <tr><td>Application (L7)</td><td>SQLi, XSS, CSRF, file inclusion</td><td>Advanced WAF signatures + positive model</td></tr>
+        <tr><td>Automated / bot</td><td>Credential stuffing, scraping, carding</td><td>Bot Defense, device/behavioral fingerprinting</td></tr>
+        <tr><td>L7 DDoS</td><td>HTTP GET/POST flood (low &amp; slow)</td><td>WAF behavioral DoS, request throttling, iRules</td></tr>
+        <tr><td>Access / identity</td><td>Stolen creds, no MFA, lateral access</td><td>APM — SSO, MFA, per-app Zero-Trust access</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout tip"><strong>Interview soundbite:</strong> "Because the ADC is the one point every request must traverse, F5 turns it into a layered enforcement stack — L3/4 DDoS at AFM, DNS DDoS at BIG-IP DNS, TLS terminated and inspected, and L7/bot attacks stopped at Advanced WAF — all before traffic reaches the app, on one platform."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 3d — DNS SECURITY -->
+  <!-- ============================================================ -->
+  <section id="dns-sec">
+    <span class="kicker">Security · 3</span>
+    <h2 class="sec">3d · DNS Security on BIG-IP DNS — DNSSEC, DDoS &amp; DNS Express</h2>
+    <p>BIG-IP DNS (GTM) isn't only for GSLB — it's a hardened, high-performance authoritative DNS layer with its own security story, mirroring the "two halves" of DNS security.</p>
+
+    <div class="grid2">
+      <div class="card"><h4>Keeping DNS up (availability)</h4>
+        <ul class="clean">
+          <li><strong>DNS Express</strong> — serves authoritative answers from RAM after an inbound zone transfer; absorbs massive query floods that would crush a normal name server.</li>
+          <li><strong>DNS caching</strong> (transparent/resolver/validating) — offloads recursion and blunts repeated-query attacks.</li>
+          <li><strong>Hardware-accelerated</strong> DNS handling + AFM in front for L3/4 DNS DDoS.</li>
+          <li><strong>Anycast-style</strong> distribution via listeners across sites + GTM sync.</li>
+        </ul>
+      </div>
+      <div class="card"><h4>Keeping answers honest (integrity)</h4>
+        <ul class="clean">
+          <li><strong>DNSSEC</strong> — BIG-IP DNS signs responses <em>in real time</em> (on-the-fly signing), giving origin authentication + integrity so resolvers reject forged answers.</li>
+          <li>Automated <strong>key management &amp; rollover</strong> (KSK/ZSK) — avoids the expiry/rollover mistakes that cause most DNSSEC outages.</li>
+          <li><strong>DNSSEC ≠ encryption</strong> — it authenticates; confidentiality is DoT/DoH.</li>
+        </ul>
+      </div>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 820 230" role="img" aria-label="DNSSEC real-time signing">
+        <defs><marker id="ds1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#13539c"/></marker></defs>
+        <rect x="30" y="90" width="120" height="56" rx="10" fill="#eaf2f9" stroke="#2c5f8a"/><text x="90" y="114" text-anchor="middle" font-size="10" font-weight="700">Resolver</text><text x="90" y="131" text-anchor="middle" font-size="9">validating</text>
+        <rect x="320" y="80" width="180" height="76" rx="12" fill="#13151a"/><text x="410" y="108" text-anchor="middle" fill="#fff" font-weight="700">BIG-IP DNS</text><text x="410" y="126" text-anchor="middle" fill="#cfe0f2" font-size="9.5">signs RRSIG on the fly</text><text x="410" y="142" text-anchor="middle" fill="#cfe0f2" font-size="9.5">KSK/ZSK auto-managed</text>
+        <rect x="660" y="90" width="130" height="56" rx="10" fill="#e7f6ec" stroke="#1f7a45"/><text x="725" y="114" text-anchor="middle" font-size="10" font-weight="700">Zone data</text><text x="725" y="131" text-anchor="middle" font-size="9">(DNS Express RAM)</text>
+        <g stroke="#13539c" stroke-width="2" fill="none">
+          <line x1="150" y1="110" x2="316" y2="110" marker-end="url(#ds1)"/>
+          <line x1="316" y1="132" x2="152" y2="132" marker-end="url(#ds1)"/>
+          <line x1="500" y1="118" x2="656" y2="118" marker-end="url(#ds1)"/>
+        </g>
+        <text x="233" y="100" text-anchor="middle" font-size="9" fill="#13539c">query (DO bit)</text>
+        <text x="233" y="150" text-anchor="middle" font-size="9" fill="#13539c">signed answer (RRSIG)</text>
+      </svg>
+      <figcaption>BIG-IP DNS signs DNSSEC responses dynamically as queries arrive (rather than pre-signing static zone files), automating KSK/ZSK key management and rollover — so resolvers get cryptographically validated answers and forged records fail validation.</figcaption>
+    </figure>
+
+    <div class="callout tip"><strong>Interview soundbite:</strong> "DNS security has the same two halves as everything else: keeping the service <em>up</em> and keeping the answers <em>honest</em>. On BIG-IP DNS, DNS Express plus AFM keep it up under flood, and real-time DNSSEC signing keeps answers honest — with automated key rollover, which is where most DNSSEC deployments fail."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 4a — USE CASES BY PRODUCT -->
+  <!-- ============================================================ -->
+  <section id="use-cases">
+    <span class="kicker">Use Cases · 4</span>
+    <h2 class="sec">4a · Use Cases by Product — What Each One Is For</h2>
+    <p class="lead">A concrete real-world scenario for every F5 product, so you can answer "<em>when would you actually use X?</em>" Each card: the business problem → how the product solves it → the outcome.</p>
+
+    <!-- LTM -->
+    <h3><span class="pill p-ltm">LTM</span> Scaling &amp; keeping a web tier alive</h3>
+    <div class="callout"><strong>Scenario:</strong> A retailer's checkout site must survive a flash sale, scale across many web servers, and never send a shopper to a dead or overloaded server.</div>
+    <figure>
+      <svg viewBox="0 0 820 220" role="img" aria-label="LTM web tier use case">
+        <defs><marker id="ucl1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker>
+        <marker id="ucl2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b9bfca"/></marker></defs>
+        <rect x="20" y="80" width="110" height="56" rx="9" fill="#eaf2f9" stroke="#2c5f8a"/><text x="75" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#13539c">Shoppers</text><text x="75" y="121" text-anchor="middle" font-size="9">HTTPS</text>
+        <rect x="270" y="66" width="180" height="84" rx="11" fill="#fde7ea" stroke="#c8102e" stroke-width="2"/><text x="360" y="90" text-anchor="middle" font-weight="700" fill="#9a1024">LTM Virtual Server</text><text x="360" y="108" text-anchor="middle" font-size="9.5">:443 · SSL offload</text><text x="360" y="123" text-anchor="middle" font-size="9.5">cookie persistence (cart)</text><text x="360" y="138" text-anchor="middle" font-size="9.5">HTTP monitor · OneConnect</text>
+        <rect x="610" y="20" width="180" height="44" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="700" y="40" text-anchor="middle" font-size="10" font-weight="600">web-1 ✓ healthy</text><text x="700" y="55" text-anchor="middle" font-size="9">serving</text>
+        <rect x="610" y="88" width="180" height="44" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="700" y="108" text-anchor="middle" font-size="10" font-weight="600">web-2 ✓ healthy</text><text x="700" y="123" text-anchor="middle" font-size="9">serving</text>
+        <rect x="610" y="156" width="180" height="44" rx="8" fill="#f1f2f4" stroke="#b9bfca" stroke-dasharray="4 3"/><text x="700" y="176" text-anchor="middle" font-size="10" font-weight="600" fill="#8a93a0">web-3 ✗ failed</text><text x="700" y="191" text-anchor="middle" font-size="9" fill="#8a93a0">monitor down → removed</text>
+        <line x1="130" y1="108" x2="266" y2="108" stroke="#c8102e" stroke-width="2.5" marker-end="url(#ucl1)"/>
+        <line x1="450" y1="100" x2="606" y2="44" stroke="#c8102e" stroke-width="2" marker-end="url(#ucl1)"/>
+        <line x1="450" y1="112" x2="606" y2="110" stroke="#c8102e" stroke-width="2" marker-end="url(#ucl1)"/>
+        <line x1="450" y1="124" x2="606" y2="178" stroke="#b9bfca" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ucl2)"/>
+        <text x="528" y="170" text-anchor="middle" font-size="8.5" fill="#8a93a0">no traffic to failed member</text>
+      </svg>
+      <figcaption>LTM spreads new connections across healthy web servers (Least Connections during a spike), offloads TLS, keeps each cart on one server with cookie persistence, and — because the HTTP monitor caught web-3 returning errors — stops sending traffic there automatically.</figcaption>
+    </figure>
+    <ul class="clean">
+      <li><strong>How:</strong> one Virtual Server → pool of web servers; HTTP monitor with a receive string; Least Connections / cookie persistence; Client SSL profile for offload; OneConnect to cut backend load.</li>
+      <li><strong>Outcome:</strong> elastic capacity, no user lands on a sick server, and servers do less work (TLS + connections offloaded).</li>
+    </ul>
+
+    <!-- GTM -->
+    <h3><span class="pill p-dns">GTM / BIG-IP DNS</span> Routing global users &amp; surviving a site outage</h3>
+    <div class="callout"><strong>Scenario:</strong> A SaaS app has users in North America and Europe. Each should hit the nearest data center for low latency, and if a whole site goes down, traffic must move to the other automatically.</div>
+    <figure>
+      <svg viewBox="0 0 820 230" role="img" aria-label="GTM geo steering use case">
+        <defs><marker id="ucg1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#13539c"/></marker></defs>
+        <rect x="20" y="40" width="110" height="44" rx="8" fill="#eaf2f9" stroke="#2c5f8a"/><text x="75" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#13539c">US users</text><text x="75" y="75" text-anchor="middle" font-size="9">resolve app FQDN</text>
+        <rect x="20" y="140" width="110" height="44" rx="8" fill="#eaf2f9" stroke="#2c5f8a"/><text x="75" y="160" text-anchor="middle" font-size="10" font-weight="700" fill="#13539c">EU users</text><text x="75" y="175" text-anchor="middle" font-size="9">resolve app FQDN</text>
+        <rect x="300" y="86" width="170" height="56" rx="11" fill="#13151a"/><text x="385" y="108" text-anchor="middle" fill="#fff" font-weight="700">GTM Wide IP</text><text x="385" y="125" text-anchor="middle" fill="#cfe0f2" font-size="9">Topology + Global Availability</text>
+        <rect x="630" y="30" width="160" height="56" rx="9" fill="#fde7ea" stroke="#c8102e"/><text x="710" y="52" text-anchor="middle" font-size="10" font-weight="700">DC-US (LTM VIP)</text><text x="710" y="68" text-anchor="middle" font-size="9">nearest for US</text>
+        <rect x="630" y="140" width="160" height="56" rx="9" fill="#fde7ea" stroke="#c8102e"/><text x="710" y="162" text-anchor="middle" font-size="10" font-weight="700">DC-EU (LTM VIP)</text><text x="710" y="178" text-anchor="middle" font-size="9">nearest for EU</text>
+        <line x1="130" y1="62" x2="296" y2="100" stroke="#13539c" stroke-width="2" marker-end="url(#ucg1)"/>
+        <line x1="130" y1="162" x2="296" y2="128" stroke="#13539c" stroke-width="2" marker-end="url(#ucg1)"/>
+        <line x1="470" y1="104" x2="626" y2="58" stroke="#13539c" stroke-width="2" marker-end="url(#ucg1)"/>
+        <line x1="470" y1="124" x2="626" y2="168" stroke="#13539c" stroke-width="2" marker-end="url(#ucg1)"/>
+        <line x1="630" y1="58" x2="540" y2="58" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <path d="M712,86 L712,140" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 4" fill="none"/>
+        <text x="710" y="118" text-anchor="middle" font-size="8.5" fill="#d97706">iQuery health</text>
+        <text x="385" y="160" text-anchor="middle" font-size="9" fill="#5a6675">returns nearest healthy site; if one dies, only the other is handed out</text>
+      </svg>
+      <figcaption>GTM answers the DNS query with the data center nearest each user (Topology), and uses health learned over iQuery to stop returning a site that fails. It steers <em>where</em> the connection goes; the client then connects directly to that site's LTM VIP. Failover is bounded by DNS TTL — keep it low.</figcaption>
+    </figure>
+    <ul class="clean">
+      <li><strong>How:</strong> a Wide IP with Topology records (geo → DC) for active/active proximity, or Global Availability for active/standby DR; DNSSEC for integrity; low TTL for fast failover.</li>
+      <li><strong>Outcome:</strong> low-latency routing per region <em>and</em> automatic whole-site disaster recovery — from DNS, with no client reconfiguration.</li>
+    </ul>
+
+    <!-- WAF -->
+    <h3><span class="pill p-sec2">Advanced WAF</span> Protecting a public, regulated application</h3>
+    <div class="callout"><strong>Scenario:</strong> A payment portal (PCI-DSS) is exposed to the internet and faces SQL injection, bots running credential stuffing, and the occasional zero-day before a patch exists.</div>
+    <figure>
+      <svg viewBox="0 0 820 210" role="img" aria-label="Advanced WAF use case">
+        <defs><marker id="ucw1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f7a45"/></marker>
+        <marker id="ucw2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="20" y="30" width="150" height="34" rx="7" fill="#fff" stroke="#1f7a45"/><text x="95" y="52" text-anchor="middle" font-size="9.5">legit shopper</text>
+        <rect x="20" y="86" width="150" height="34" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="95" y="108" text-anchor="middle" font-size="9.5">SQLi / XSS attempt</text>
+        <rect x="20" y="142" width="150" height="34" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="95" y="164" text-anchor="middle" font-size="9.5">credential-stuffing bot</text>
+        <rect x="320" y="50" width="200" height="110" rx="12" fill="#ece7fb" stroke="#5a36b0" stroke-width="2"/><text x="420" y="74" text-anchor="middle" font-weight="700" fill="#5a36b0">Advanced WAF</text>
+        <rect x="336" y="84" width="168" height="30" rx="6" fill="#fff" stroke="#5a36b0"/><text x="420" y="103" text-anchor="middle" font-size="9">signatures + positive model</text>
+        <rect x="336" y="120" width="168" height="30" rx="6" fill="#fff" stroke="#5a36b0"/><text x="420" y="139" text-anchor="middle" font-size="9">Bot Defense + API schema</text>
+        <rect x="660" y="86" width="140" height="44" rx="9" fill="#e7f6ec" stroke="#1f7a45"/><text x="730" y="113" text-anchor="middle" font-size="10" font-weight="600">payment app</text>
+        <line x1="170" y1="47" x2="316" y2="90" stroke="#1f7a45" stroke-width="2" marker-end="url(#ucw1)"/>
+        <line x1="170" y1="103" x2="316" y2="105" stroke="#c8102e" stroke-width="2" marker-end="url(#ucw2)"/>
+        <line x1="170" y1="159" x2="316" y2="120" stroke="#c8102e" stroke-width="2" marker-end="url(#ucw2)"/>
+        <line x1="520" y1="105" x2="656" y2="108" stroke="#1f7a45" stroke-width="2.5" marker-end="url(#ucw1)"/>
+        <text x="590" y="98" text-anchor="middle" font-size="8.5" fill="#1f7a45">only clean traffic</text>
+        <text x="245" y="135" text-anchor="middle" font-size="8.5" fill="#c8102e">blocked + logged</text>
+      </svg>
+      <figcaption>Advanced WAF reads the HTTP payload (BIG-IP already decrypted it), blocks the SQLi via signatures and the bot via Bot Defense, enforces the API schema, and lets only the legitimate shopper through. A zero-day can be virtually patched with an iRule/WAF rule in minutes — before the app team ships a fix.</figcaption>
+    </figure>
+    <ul class="clean">
+      <li><strong>How:</strong> WAF policy on the virtual server (negative signatures + positive/allow-list model), Bot Defense, API security; events to SIEM; helps satisfy PCI-DSS requirement 6.6.</li>
+      <li><strong>Outcome:</strong> OWASP attacks, automated abuse and zero-days stopped at the edge — without touching app code.</li>
+    </ul>
+
+    <!-- APM -->
+    <h3><span class="pill p-sec">APM</span> Replacing legacy VPN with Zero-Trust app access</h3>
+    <div class="callout"><strong>Scenario:</strong> Remote staff need access to several internal apps. The company wants to retire the flat "VPN into the network" model and instead grant per-app access only after strong identity verification.</div>
+    <figure>
+      <svg viewBox="0 0 820 200" role="img" aria-label="APM access gateway use case">
+        <defs><marker id="uca1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#9a5a00"/></marker>
+        <marker id="uca2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="20" y="80" width="120" height="50" rx="9" fill="#eaf2f9" stroke="#2c5f8a"/><text x="80" y="100" text-anchor="middle" font-size="10" font-weight="700" fill="#13539c">Remote user</text><text x="80" y="116" text-anchor="middle" font-size="9">untrusted device</text>
+        <rect x="290" y="56" width="200" height="100" rx="12" fill="#fdeede" stroke="#9a5a00" stroke-width="2"/><text x="390" y="80" text-anchor="middle" font-weight="700" fill="#9a5a00">APM access policy</text><text x="390" y="100" text-anchor="middle" font-size="9.5">identity (SSO/SAML/OIDC)</text><text x="390" y="116" text-anchor="middle" font-size="9.5">MFA + device posture</text><text x="390" y="132" text-anchor="middle" font-size="9.5">per-app authorization</text>
+        <rect x="620" y="30" width="170" height="40" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="705" y="55" text-anchor="middle" font-size="10">HR app ✓ (authorized)</text>
+        <rect x="620" y="86" width="170" height="40" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="705" y="111" text-anchor="middle" font-size="10">CRM ✓ (authorized)</text>
+        <rect x="620" y="142" width="170" height="40" rx="8" fill="#f1f2f4" stroke="#c8102e" stroke-dasharray="4 3"/><text x="705" y="167" text-anchor="middle" font-size="10" fill="#9a1024">Finance ✗ (denied)</text>
+        <line x1="140" y1="105" x2="286" y2="105" stroke="#9a5a00" stroke-width="2.5" marker-end="url(#uca1)"/>
+        <line x1="490" y1="90" x2="616" y2="50" stroke="#9a5a00" stroke-width="2" marker-end="url(#uca1)"/>
+        <line x1="490" y1="106" x2="616" y2="106" stroke="#9a5a00" stroke-width="2" marker-end="url(#uca1)"/>
+        <line x1="490" y1="122" x2="616" y2="160" stroke="#c8102e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#uca2)"/>
+      </svg>
+      <figcaption>APM is an identity-aware proxy: it authenticates the user (SSO + MFA), checks device posture, and grants access only to the specific apps their role permits — never the whole network. This is the Zero-Trust replacement for legacy SSL-VPN.</figcaption>
+    </figure>
+    <ul class="clean">
+      <li><strong>How:</strong> an APM access policy (built in the Visual Policy Editor) on the virtual server, federating with the IdP, enforcing MFA and per-app authorization; can also do SSO across apps.</li>
+      <li><strong>Outcome:</strong> least-privilege, identity-verified access to individual apps — reduced attack surface vs network-level VPN.</li>
+    </ul>
+
+    <!-- AFM -->
+    <h3><span class="pill p-sec">AFM</span> Defending the data-center edge from DDoS</h3>
+    <div class="callout"><strong>Scenario:</strong> The published VIPs and DNS listeners are hit by a volumetric SYN/UDP flood. The edge must absorb and drop attack traffic at line rate while real users keep getting through.</div>
+    <figure>
+      <svg viewBox="0 0 820 200" role="img" aria-label="AFM edge DDoS use case">
+        <defs><marker id="ucf1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f7a45"/></marker></defs>
+        <rect x="20" y="40" width="150" height="120" rx="10" fill="#3a2b2e" stroke="#e21d38"/><text x="95" y="64" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Internet</text><text x="95" y="92" text-anchor="middle" fill="#9be3b6" font-size="9">• legit users</text><text x="95" y="112" text-anchor="middle" fill="#ffb3bc" font-size="9">• SYN flood</text><text x="95" y="132" text-anchor="middle" fill="#ffb3bc" font-size="9">• UDP / amp</text><text x="95" y="150" text-anchor="middle" fill="#ffb3bc" font-size="9">• DNS flood</text>
+        <rect x="320" y="50" width="190" height="100" rx="12" fill="#fde7ea" stroke="#c8102e" stroke-width="2"/><text x="415" y="74" text-anchor="middle" font-weight="700" fill="#9a1024">AFM + DDoS</text><text x="415" y="94" text-anchor="middle" font-size="9.5">stateful L3/4 firewall</text><text x="415" y="110" text-anchor="middle" font-size="9.5">HW SYN-cookies</text><text x="415" y="126" text-anchor="middle" font-size="9.5">rate limits / vectors</text>
+        <rect x="640" y="44" width="160" height="50" rx="9" fill="#e7f6ec" stroke="#1f7a45"/><text x="720" y="66" text-anchor="middle" font-size="10" font-weight="600">LTM VIPs</text><text x="720" y="82" text-anchor="middle" font-size="9">apps stay up</text>
+        <rect x="640" y="108" width="160" height="50" rx="9" fill="#e7f6ec" stroke="#1f7a45"/><text x="720" y="130" text-anchor="middle" font-size="10" font-weight="600">BIG-IP DNS</text><text x="720" y="146" text-anchor="middle" font-size="9">listeners protected</text>
+        <line x1="170" y1="100" x2="316" y2="100" stroke="#c8102e" stroke-width="3" marker-end="url(#ucf1)"/>
+        <line x1="510" y1="85" x2="636" y2="68" stroke="#1f7a45" stroke-width="2.5" marker-end="url(#ucf1)"/>
+        <line x1="510" y1="115" x2="636" y2="132" stroke="#1f7a45" stroke-width="2.5" marker-end="url(#ucf1)"/>
+        <text x="243" y="90" text-anchor="middle" font-size="8.5" fill="#c8102e">mixed traffic</text>
+        <text x="575" y="78" text-anchor="middle" font-size="8.5" fill="#1f7a45">clean only</text>
+      </svg>
+      <figcaption>AFM is a high-performance network firewall + DDoS layer in front of the application and DNS services. It drops L3/4 attack traffic (SYN floods via hardware SYN-cookies, UDP/amplification, DNS floods) at scale, so the LTM VIPs and BIG-IP DNS listeners keep serving legitimate users.</figcaption>
+    </figure>
+    <ul class="clean">
+      <li><strong>How:</strong> AFM network-firewall rules + DDoS vectors/thresholds at the edge (often paired with DDoS Hybrid Defender); hardware offload on appliances. Pairs naturally with WAF (L7) and BIG-IP DNS (DNS DDoS).</li>
+      <li><strong>Outcome:</strong> volumetric and protocol attacks absorbed at the edge; the app and DNS tiers never see them.</li>
+    </ul>
+
+    <!-- NGINX + XC -->
+    <div class="grid2">
+      <div class="card"><h4><span class="pill p-core">F5 NGINX</span> East-west &amp; API gateway in Kubernetes</h4>
+        <p><strong>Scenario:</strong> Cloud-native microservices in Kubernetes need lightweight load balancing <em>between</em> services and an API gateway/ingress, while BIG-IP guards the north-south edge.</p>
+        <ul class="clean">
+          <li><strong>How:</strong> NGINX (Plus) as Ingress Controller / API gateway inside the cluster with active health checks; BIG-IP LTM + WAF in front of the cluster.</li>
+          <li><strong>Outcome:</strong> software-speed, container-native delivery for microservices, with the heavy edge ADC/security still on BIG-IP. "BIG-IP at the edge, NGINX next to the code."</li>
+        </ul>
+      </div>
+      <div class="card"><h4><span class="pill p-sec2">F5 Distributed Cloud (XC)</span> Multi-cloud delivery &amp; WAAP as SaaS</h4>
+        <p><strong>Scenario:</strong> An app spans AWS, Azure and on-prem. The team wants global load balancing + WAF/bot/DDoS (WAAP) without deploying and managing appliances in every location.</p>
+        <ul class="clean">
+          <li><strong>How:</strong> F5 Distributed Cloud delivers global LB, security and multi-cloud networking from F5's SaaS PoPs, managed from one console.</li>
+          <li><strong>Outcome:</strong> consistent delivery &amp; security policy across clouds with no per-site infrastructure to run.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout tip"><strong>Interview soundbite:</strong> "Each module solves a different layer of the same problem — getting users to a healthy app, securely. LTM picks the server, GTM picks the site, AFM stops network attacks, WAF stops app attacks, APM controls who gets in, and NGINX/Distributed Cloud extend that to containers and multi-cloud. The power is that they share one full-proxy platform and one view of the traffic."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SECTION 4b — END TO END ACROSS TWO DATA CENTERS -->
+  <!-- ============================================================ -->
+  <section id="end-to-end">
+    <span class="kicker">Use Cases · 4</span>
+    <h2 class="sec">4b · End-to-End Across Two Data Centers — Full Traffic Flow</h2>
+    <p class="lead">Now the pieces combine. This is the answer to "<em>walk me through the end-to-end traffic flow of F5 across two sites.</em>" First the macro topology and each product's role at both sites; then a single request traced hop-by-hop through every module; then what happens on failover.</p>
+
+    <h3>The two-data-center topology &amp; where each product sits</h3>
+    <figure>
+      <svg viewBox="0 0 860 540" role="img" aria-label="Two data center end to end architecture">
+        <defs><marker id="e2e1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#13539c"/></marker>
+        <marker id="e2e2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f7a45"/></marker>
+        <marker id="e2e3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#d97706"/></marker></defs>
+
+        <!-- users -->
+        <rect x="330" y="10" width="200" height="44" rx="10" fill="#eaf2f9" stroke="#2c5f8a" stroke-width="2"/>
+        <text x="430" y="30" text-anchor="middle" font-weight="700" fill="#13539c">Global users</text>
+        <text x="430" y="46" text-anchor="middle" font-size="9.5">① resolve www.app.com</text>
+
+        <!-- GTM layer -->
+        <rect x="300" y="74" width="260" height="46" rx="10" fill="#13151a"/>
+        <text x="430" y="94" text-anchor="middle" fill="#fff" font-weight="700" font-size="12">② GTM / BIG-IP DNS — Wide IP (GSLB)</text>
+        <text x="430" y="110" text-anchor="middle" fill="#cfe0f2" font-size="9">authoritative · Topology + Global Availability · DNSSEC</text>
+
+        <!-- DC1 -->
+        <rect x="20" y="146" width="380" height="330" rx="14" fill="#fff" stroke="#1f7a45" stroke-width="2.5"/>
+        <text x="210" y="170" text-anchor="middle" font-weight="700" fill="#1f7a45">DATA CENTER 1 — Active (US-East)</text>
+        <rect x="40" y="182" width="340" height="36" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="210" y="205" text-anchor="middle" font-size="10.5" font-weight="600">③ AFM + DDoS — edge L3/4 firewall</text>
+        <rect x="40" y="226" width="340" height="120" rx="9" fill="#fff7f8" stroke="#c8102e" stroke-width="1.5"/>
+        <text x="210" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#9a1024">④–⑦ BIG-IP (LTM) — full proxy</text>
+        <rect x="56" y="254" width="308" height="24" rx="5" fill="#eaf2f9" stroke="#2c5f8a"/><text x="210" y="271" text-anchor="middle" font-size="9.5">Virtual Server + Client SSL (decrypt)</text>
+        <rect x="56" y="282" width="150" height="24" rx="5" fill="#fdeede" stroke="#9a5a00"/><text x="131" y="299" text-anchor="middle" font-size="9">APM (access/MFA)</text>
+        <rect x="214" y="282" width="150" height="24" rx="5" fill="#ece7fb" stroke="#5a36b0"/><text x="289" y="299" text-anchor="middle" font-size="9">Advanced WAF (L7)</text>
+        <rect x="56" y="310" width="308" height="26" rx="5" fill="#e3f0fb" stroke="#13539c"/><text x="210" y="328" text-anchor="middle" font-size="9.5">LB + persistence · SNAT · Server SSL · OneConnect</text>
+        <rect x="40" y="354" width="160" height="46" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="120" y="374" text-anchor="middle" font-size="10" font-weight="600">⑧ web/app pool</text><text x="120" y="389" text-anchor="middle" font-size="9">members</text>
+        <rect x="220" y="354" width="160" height="46" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="300" y="374" text-anchor="middle" font-size="10" font-weight="600">API pool (NGINX)</text><text x="300" y="389" text-anchor="middle" font-size="9">microservices</text>
+        <rect x="40" y="410" width="340" height="40" rx="8" fill="#f4f6f9" stroke="#5a6675"/><text x="210" y="434" text-anchor="middle" font-size="10" font-weight="600">⑨ Database (primary)</text>
+        <text x="210" y="466" text-anchor="middle" font-size="9" fill="#5a6675">LTM HA pair (traffic groups + connection mirroring)</text>
+
+        <!-- DC2 -->
+        <rect x="460" y="146" width="380" height="330" rx="14" fill="#fff" stroke="#5a36b0" stroke-width="2.5"/>
+        <text x="650" y="170" text-anchor="middle" font-weight="700" fill="#5a36b0">DATA CENTER 2 — Active/DR (EU-West)</text>
+        <rect x="480" y="182" width="340" height="36" rx="7" fill="#fde7ea" stroke="#c8102e"/><text x="650" y="205" text-anchor="middle" font-size="10.5" font-weight="600">AFM + DDoS — edge L3/4 firewall</text>
+        <rect x="480" y="226" width="340" height="120" rx="9" fill="#fbf8fd" stroke="#5a36b0" stroke-width="1.5"/>
+        <text x="650" y="245" text-anchor="middle" font-size="11" font-weight="700" fill="#5a36b0">BIG-IP (LTM) — full proxy (identical config)</text>
+        <rect x="496" y="254" width="308" height="24" rx="5" fill="#eaf2f9" stroke="#2c5f8a"/><text x="650" y="271" text-anchor="middle" font-size="9.5">Virtual Server + Client SSL (decrypt)</text>
+        <rect x="496" y="282" width="150" height="24" rx="5" fill="#fdeede" stroke="#9a5a00"/><text x="571" y="299" text-anchor="middle" font-size="9">APM (access/MFA)</text>
+        <rect x="654" y="282" width="150" height="24" rx="5" fill="#ece7fb" stroke="#5a36b0"/><text x="729" y="299" text-anchor="middle" font-size="9">Advanced WAF (L7)</text>
+        <rect x="496" y="310" width="308" height="26" rx="5" fill="#e3f0fb" stroke="#13539c"/><text x="650" y="328" text-anchor="middle" font-size="9.5">LB + persistence · SNAT · Server SSL · OneConnect</text>
+        <rect x="480" y="354" width="160" height="46" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="560" y="374" text-anchor="middle" font-size="10" font-weight="600">web/app pool</text><text x="560" y="389" text-anchor="middle" font-size="9">members</text>
+        <rect x="660" y="354" width="160" height="46" rx="8" fill="#e7f6ec" stroke="#1f7a45"/><text x="740" y="374" text-anchor="middle" font-size="10" font-weight="600">API pool (NGINX)</text><text x="740" y="389" text-anchor="middle" font-size="9">microservices</text>
+        <rect x="480" y="410" width="340" height="40" rx="8" fill="#f4f6f9" stroke="#5a6675"/><text x="650" y="434" text-anchor="middle" font-size="10" font-weight="600">Database (replica)</text>
+        <text x="650" y="466" text-anchor="middle" font-size="9" fill="#5a6675">LTM HA pair (traffic groups + connection mirroring)</text>
+
+        <!-- arrows users to GTM -->
+        <line x1="430" y1="54" x2="430" y2="72" stroke="#13539c" stroke-width="2" marker-end="url(#e2e1)"/>
+        <!-- GTM to DCs (DNS answer) -->
+        <line x1="340" y1="120" x2="210" y2="180" stroke="#13539c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#e2e1)"/>
+        <line x1="520" y1="120" x2="650" y2="180" stroke="#13539c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#e2e1)"/>
+        <!-- iQuery + sync between DCs -->
+        <line x1="400" y1="200" x2="480" y2="200" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="430" y="194" text-anchor="middle" font-size="8.5" fill="#d97706">iQuery</text>
+        <line x1="400" y1="430" x2="480" y2="430" stroke="#1f7a45" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#e2e2)"/>
+        <text x="430" y="424" text-anchor="middle" font-size="8.5" fill="#1f7a45">DB replication</text>
+        <line x1="400" y1="290" x2="480" y2="290" stroke="#c8102e" stroke-width="1.6" stroke-dasharray="4 3"/>
+        <text x="430" y="284" text-anchor="middle" font-size="8.5" fill="#c8102e">ConfigSync (AS3)</text>
+      </svg>
+      <figcaption>The same stack is deployed identically at both sites (kept in sync by ConfigSync/AS3). GTM steers each user to a site over iQuery-learned health; at the chosen site, traffic passes AFM → the BIG-IP full proxy (SSL → APM → WAF → load-balancing decision) → the app pool → the database. Within each site an LTM HA pair protects against box failure; across sites GTM + DB replication provide disaster recovery.</figcaption>
+    </figure>
+
+    <h3>One request, traced hop-by-hop (the end-to-end flow)</h3>
+    <figure>
+      <svg viewBox="0 0 860 250" role="img" aria-label="End to end request pipeline">
+        <defs><marker id="pipe1" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#c8102e"/></marker></defs>
+        <rect x="14" y="30" width="120" height="44" rx="9" fill="#13151a"/><text x="74" y="50" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="700">① DNS query</text><text x="74" y="64" text-anchor="middle" fill="#cfe0f2" font-size="8">→ GTM picks site</text>
+        <rect x="14" y="100" width="120" height="44" rx="9" fill="#fde7ea" stroke="#c8102e"/><text x="74" y="120" text-anchor="middle" font-size="9.5" font-weight="700">② AFM edge</text><text x="74" y="134" text-anchor="middle" font-size="8">L3/4 + DDoS clean</text>
+        <rect x="174" y="100" width="120" height="44" rx="9" fill="#fff" stroke="#c8102e"/><text x="234" y="120" text-anchor="middle" font-size="9.5" font-weight="700">③ Virtual Server</text><text x="234" y="134" text-anchor="middle" font-size="8">client TCP terminated</text>
+        <rect x="334" y="100" width="120" height="44" rx="9" fill="#eaf2f9" stroke="#2c5f8a"/><text x="394" y="120" text-anchor="middle" font-size="9.5" font-weight="700">④ Client SSL</text><text x="394" y="134" text-anchor="middle" font-size="8">decrypt TLS</text>
+        <rect x="494" y="100" width="120" height="44" rx="9" fill="#fdeede" stroke="#9a5a00"/><text x="554" y="120" text-anchor="middle" font-size="9.5" font-weight="700">⑤ APM</text><text x="554" y="134" text-anchor="middle" font-size="8">authenticate / MFA</text>
+        <rect x="654" y="100" width="120" height="44" rx="9" fill="#ece7fb" stroke="#5a36b0"/><text x="714" y="120" text-anchor="middle" font-size="9.5" font-weight="700">⑥ WAF</text><text x="714" y="134" text-anchor="middle" font-size="8">inspect L7</text>
+        <rect x="494" y="170" width="120" height="44" rx="9" fill="#e3f0fb" stroke="#13539c"/><text x="554" y="190" text-anchor="middle" font-size="9.5" font-weight="700">⑦ LB + persist</text><text x="554" y="204" text-anchor="middle" font-size="8">pick healthy member</text>
+        <rect x="334" y="170" width="120" height="44" rx="9" fill="#eef5fb" stroke="#2c5f8a"/><text x="394" y="190" text-anchor="middle" font-size="9.5" font-weight="700">⑧ Server SSL</text><text x="394" y="204" text-anchor="middle" font-size="8">SNAT · re-encrypt</text>
+        <rect x="174" y="170" width="120" height="44" rx="9" fill="#e7f6ec" stroke="#1f7a45"/><text x="234" y="190" text-anchor="middle" font-size="9.5" font-weight="700">⑨ Pool member</text><text x="234" y="204" text-anchor="middle" font-size="8">app serves</text>
+        <rect x="14" y="170" width="120" height="44" rx="9" fill="#f4f6f9" stroke="#5a6675"/><text x="74" y="190" text-anchor="middle" font-size="9.5" font-weight="700">⑩ Database</text><text x="74" y="204" text-anchor="middle" font-size="8">data tier</text>
+
+        <g stroke="#c8102e" stroke-width="2" fill="none">
+          <line x1="74" y1="74" x2="74" y2="98" marker-end="url(#pipe1)"/>
+          <line x1="134" y1="122" x2="170" y2="122" marker-end="url(#pipe1)"/>
+          <line x1="294" y1="122" x2="330" y2="122" marker-end="url(#pipe1)"/>
+          <line x1="454" y1="122" x2="490" y2="122" marker-end="url(#pipe1)"/>
+          <line x1="614" y1="122" x2="650" y2="122" marker-end="url(#pipe1)"/>
+          <line x1="714" y1="144" x2="714" y2="192" marker-end="url(#pipe1)"/>
+          <line x1="654" y1="192" x2="616" y2="192" marker-end="url(#pipe1)"/>
+          <line x1="494" y1="192" x2="456" y2="192" marker-end="url(#pipe1)"/>
+          <line x1="334" y1="192" x2="296" y2="192" marker-end="url(#pipe1)"/>
+          <line x1="174" y1="192" x2="136" y2="192" marker-end="url(#pipe1)"/>
+        </g>
+        <text x="430" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#13151a">Client-side of the proxy → decision → server-side of the proxy</text>
+        <text x="430" y="238" text-anchor="middle" font-size="9" fill="#5a6675">Response retraces the path: app → re-encrypt/return → WAF response checks → re-encrypt to client → user. Each step is one product doing one job.</text>
+      </svg>
+      <figcaption>A single HTTPS request, end to end. Steps ①–② happen before/at the edge; ③–⑥ are the client-side of the full proxy (terminate, decrypt, authenticate, inspect); ⑦ is the load-balancing decision; ⑧–⑩ are the server-side (SNAT, re-encrypt, deliver to the chosen app member, which talks to the database). The response retraces the same path.</figcaption>
+    </figure>
+
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Hop</th><th>Layer</th><th>Product</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>DNS resolution</td><td>DNS</td><td><span class="pill p-dns">GTM / BIG-IP DNS</span></td><td>Client resolves the Wide IP; GTM returns the nearest <em>healthy</em> site's LTM VIP (Topology + iQuery health). Client now connects to that IP.</td></tr>
+        <tr><td>2</td><td>Network edge</td><td>L3/L4</td><td><span class="pill p-sec">AFM + DDoS</span></td><td>Stateful firewall + DDoS vectors drop floods/illegal traffic at line rate; legitimate packets pass to the VIP.</td></tr>
+        <tr><td>3</td><td>Virtual Server</td><td>L4</td><td><span class="pill p-ltm">LTM</span></td><td>BIG-IP terminates the client TCP connection at the VIP (the full proxy begins). TCP profile optimizes the client side.</td></tr>
+        <tr><td>4</td><td>TLS termination</td><td>L6</td><td><span class="pill p-ltm">LTM (Client SSL)</span></td><td>BIG-IP decrypts TLS so everything above can read the request (offloads crypto from servers; hardware-accelerated).</td></tr>
+        <tr><td>5</td><td>Access control</td><td>L7 / identity</td><td><span class="pill p-sec">APM</span></td><td>Access policy authenticates the user (SSO + MFA) and authorizes this app. Unauthenticated requests stop here.</td></tr>
+        <tr><td>6</td><td>App-layer security</td><td>L7</td><td><span class="pill p-sec2">Advanced WAF</span></td><td>Inspects the decrypted HTTP — blocks OWASP attacks/bots, enforces API schema. Clean requests continue.</td></tr>
+        <tr><td>7</td><td>Load-balancing decision</td><td>L7</td><td><span class="pill p-ltm">LTM</span></td><td>Persistence is checked (cookie); otherwise the LB method picks the best <em>healthy</em> member (monitors). iRule/LTM Policy may steer by URI (e.g. /api → API/NGINX pool).</td></tr>
+        <tr><td>8</td><td>Server-side connection</td><td>L4–L6</td><td><span class="pill p-ltm">LTM</span></td><td>BIG-IP opens (or reuses via OneConnect) a server connection, applies SNAT so the reply returns, and re-encrypts with Server SSL (bridging).</td></tr>
+        <tr><td>9</td><td>Application</td><td>App</td><td><span class="pill p-core">Pool member / NGINX</span></td><td>The chosen web/app server (or NGINX microservice) processes the request.</td></tr>
+        <tr><td>10</td><td>Data</td><td>Data</td><td><span class="pill p-core">Database</span></td><td>App queries the database (primary in DC1, replicated to DC2). Response then retraces hops 9→1 back to the user.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>Product roles across both sites</h3>
+    <div class="tbl-wrap">
+    <table class="compact">
+      <thead><tr><th>Product</th><th>Role at each site</th><th>How the two sites stay coordinated</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill p-dns">GTM / BIG-IP DNS</span></td><td>Authoritative DNS; steers users to a site.</td><td>GTM <strong>sync group</strong> shares Wide IP config; <strong>iQuery</strong> shares health/metrics between sites.</td></tr>
+        <tr><td><span class="pill p-ltm">LTM</span></td><td>Full-proxy local load balancing + SSL within the site.</td><td>Identical config via <strong>ConfigSync/AS3</strong>; each site runs its own <strong>HA pair</strong> (traffic groups).</td></tr>
+        <tr><td><span class="pill p-sec2">Advanced WAF</span></td><td>L7 attack/bot protection on the decrypted traffic.</td><td>Same WAF policy deployed to both (AS3) for consistent posture.</td></tr>
+        <tr><td><span class="pill p-sec">APM</span></td><td>Identity-aware access (SSO/MFA) per app.</td><td>Same access policy + IdP federation at both sites.</td></tr>
+        <tr><td><span class="pill p-sec">AFM</span></td><td>Edge L3/4 firewall + DDoS for that site.</td><td>Mirrored rule sets; each site defends its own edge.</td></tr>
+        <tr><td><span class="pill p-core">NGINX</span></td><td>East-west / API-gateway inside each app tier.</td><td>Deployed per cluster; declarative config in CI/CD.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>What happens when things fail</h3>
+    <div class="grid2">
+      <div class="card"><h4>A BIG-IP box fails (within a site)</h4><p><strong>Device Service Clustering</strong> moves the affected <strong>traffic group</strong> (its floating VIPs/self IPs/SNATs) to the peer device; <strong>connection mirroring</strong> keeps live sessions alive. Users notice nothing — the site stays up. <em>Blast radius: one appliance.</em></p></div>
+      <div class="card"><h4>An entire site fails (DC1 goes dark)</h4><p>GTM sees DC1's VIP down over <strong>iQuery</strong>, stops returning its IP, and resolves all users to DC2's VIP (Global Availability/Topology). DC2 already runs the identical stack; the DB replica is promoted. <em>Blast radius: one site — recovery bounded by DNS TTL.</em></p></div>
+    </div>
+    <div class="callout warn"><strong>The key distinction to state:</strong> LTM HA (DSC) handles <em>intra-site</em> failures instantly and transparently; GTM/GSLB handles <em>whole-site</em> failures but only as fast as DNS caching/TTL allows. They're complementary layers for two different blast radii.</div>
+
+    <div class="callout tip"><strong>Interview soundbite:</strong> "End to end, it's a relay: GTM decides which site by answering DNS; AFM cleans the edge; the LTM full proxy terminates and decrypts, APM proves who you are, WAF proves the request is safe, then LTM load-balances to a healthy app member and re-encrypts to it. The same stack runs at both sites, synced by ConfigSync and iQuery — so a box failure is invisible and a site failure is a DNS re-point."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- CAPSTONE -->
+  <!-- ============================================================ -->
+  <section id="integrated">
+    <span class="kicker">Capstone</span>
+    <h2 class="sec">Integrated Enterprise Use Case</h2>
+    <p class="lead">Scenario: <strong>"GlobalShop Inc."</strong> — a retailer with 2 data centers (US-East primary, EU-West DR/active), an e-commerce app, an API tier, and a security &amp; compliance mandate. Here's how every F5 capability in this guide combines into one design.</p>
+
+    <figure>
+      <svg viewBox="0 0 860 470" role="img" aria-label="Integrated enterprise architecture">
+        <defs><marker id="cap1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#13539c"/></marker>
+        <marker id="cap2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#d97706"/></marker></defs>
+
+        <rect x="300" y="14" width="260" height="50" rx="12" fill="#13151a"/>
+        <text x="430" y="36" text-anchor="middle" fill="#fff" font-weight="700" font-size="13">BIG-IP DNS (GTM) — Wide IP + GSLB</text>
+        <text x="430" y="54" text-anchor="middle" fill="#cfe0f2" font-size="10">authoritative DNS · topology + global availability · DNSSEC</text>
+
+        <!-- DC1 -->
+        <rect x="30" y="100" width="240" height="170" rx="12" fill="#fff" stroke="#1f7a45" stroke-width="2"/>
+        <text x="150" y="124" text-anchor="middle" font-weight="700" fill="#1f7a45">US-EAST (Primary)</text>
+        <rect x="48" y="136" width="204" height="28" rx="6" fill="#fde7ea" stroke="#c8102e"/><text x="150" y="155" text-anchor="middle" font-size="10">LTM HA pair · traffic groups</text>
+        <rect x="48" y="170" width="204" height="28" rx="6" fill="#ece7fb" stroke="#5a36b0"/><text x="150" y="189" text-anchor="middle" font-size="10">Advanced WAF · Bot Defense</text>
+        <rect x="48" y="204" width="204" height="26" rx="6" fill="#e3f0fb" stroke="#13539c"/><text x="150" y="222" text-anchor="middle" font-size="10">SSL bridge · OneConnect</text>
+        <rect x="48" y="236" width="204" height="26" rx="6" fill="#e7f6ec" stroke="#1f7a45"/><text x="150" y="254" text-anchor="middle" font-size="10">web pool + API pool (iRule)</text>
+
+        <!-- DC2 -->
+        <rect x="590" y="100" width="240" height="170" rx="12" fill="#fff" stroke="#5a36b0" stroke-width="2"/>
+        <text x="710" y="124" text-anchor="middle" font-weight="700" fill="#5a36b0">EU-WEST (DR / Active)</text>
+        <rect x="608" y="136" width="204" height="28" rx="6" fill="#fde7ea" stroke="#c8102e"/><text x="710" y="155" text-anchor="middle" font-size="10">LTM HA pair · traffic groups</text>
+        <rect x="608" y="170" width="204" height="28" rx="6" fill="#ece7fb" stroke="#5a36b0"/><text x="710" y="189" text-anchor="middle" font-size="10">Advanced WAF · Bot Defense</text>
+        <rect x="608" y="204" width="204" height="26" rx="6" fill="#e3f0fb" stroke="#13539c"/><text x="710" y="222" text-anchor="middle" font-size="10">SSL bridge · OneConnect</text>
+        <rect x="608" y="236" width="204" height="26" rx="6" fill="#e7f6ec" stroke="#1f7a45"/><text x="710" y="254" text-anchor="middle" font-size="10">web pool + API pool (iRule)</text>
+
+        <!-- users -->
+        <rect x="30" y="320" width="240" height="110" rx="12" fill="#fff" stroke="#2c5f8a" stroke-width="2"/>
+        <text x="150" y="344" text-anchor="middle" font-weight="700" fill="#13539c">GLOBAL USERS</text>
+        <rect x="48" y="356" width="204" height="26" rx="6" fill="#eaf2f9" stroke="#2c5f8a"/><text x="150" y="374" text-anchor="middle" font-size="10">resolve via GTM → nearest site</text>
+        <rect x="48" y="388" width="204" height="32" rx="6" fill="#eef5fb" stroke="#2c5f8a"/><text x="150" y="408" text-anchor="middle" font-size="10">connect directly to that LTM VIP</text>
+
+        <!-- APM -->
+        <rect x="590" y="320" width="240" height="110" rx="12" fill="#fff" stroke="#9a5a00" stroke-width="2"/>
+        <text x="710" y="344" text-anchor="middle" font-weight="700" fill="#9a5a00">ACCESS &amp; OPS</text>
+        <rect x="608" y="356" width="204" height="26" rx="6" fill="#fdeede" stroke="#9a5a00"/><text x="710" y="374" text-anchor="middle" font-size="10">APM: SSO + MFA for admin/app</text>
+        <rect x="608" y="388" width="204" height="32" rx="6" fill="#fdeede" stroke="#9a5a00"/><text x="710" y="408" text-anchor="middle" font-size="10">iControl REST / AS3 automation</text>
+
+        <!-- compliance -->
+        <rect x="320" y="330" width="220" height="86" rx="12" fill="#3a2b2e" stroke="#e21d38" stroke-width="2"/>
+        <text x="430" y="354" text-anchor="middle" font-weight="700" fill="#fff">AFM + DDoS Hybrid Defender</text>
+        <text x="430" y="374" text-anchor="middle" font-size="10.5" fill="#ffd9de">L3/4 + DNS DDoS scrubbing</text>
+        <text x="430" y="392" text-anchor="middle" font-size="10.5" fill="#ffd9de">logs → SIEM</text>
+        <text x="430" y="409" text-anchor="middle" font-size="10.5" fill="#ffd9de">PCI: TLS + WAF compliance</text>
+
+        <g stroke="#13539c" stroke-width="2" fill="none" stroke-dasharray="5 4">
+          <line x1="360" y1="64" x2="160" y2="132" marker-end="url(#cap1)"/>
+          <line x1="500" y1="64" x2="700" y2="132" marker-end="url(#cap1)"/>
+        </g>
+        <g stroke="#d97706" stroke-width="2" fill="none" stroke-dasharray="6 4">
+          <line x1="270" y1="150" x2="588" y2="150"/>
+        </g>
+        <text x="430" y="144" text-anchor="middle" font-size="9.5" fill="#d97706">iQuery + GTM sync (health/metrics)</text>
+        <g stroke="#2c5f8a" stroke-width="1.6" fill="none">
+          <line x1="150" y1="320" x2="150" y2="272" marker-end="url(#cap1)"/>
+        </g>
+      </svg>
+      <figcaption>One integrated design: GTM/GSLB steers each user to the best site (topology + global availability) over iQuery; within each site, LTM HA pairs with traffic groups load-balance web + API pools, bridge SSL, run WAF + Bot Defense; AFM/DDoS protect the edge; APM secures access; and it's all deployed/automated via AS3.</figcaption>
+    </figure>
+
+    <h3>The narrative — how a single day exercises every feature</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Event</th><th>F5 capabilities in play</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>A shopper in Europe opens the site.</td><td><span class="pill p-dns">BIG-IP DNS</span> resolves the <strong>Wide IP</strong> via <strong>Topology</strong> → returns the EU-West LTM VIP; client connects directly.</td></tr>
+        <tr><td>2</td><td>TLS connection is established.</td><td><span class="pill p-ltm">LTM</span> terminates TLS (Client SSL), then <strong>bridges</strong> (Server SSL) so traffic stays encrypted to the servers.</td></tr>
+        <tr><td>3</td><td>Request for <code>/api/checkout</code> arrives.</td><td>An <strong>iRule</strong> routes <code>/api</code> to the API pool; <strong>cookie persistence</strong> keeps the cart on one member.</td></tr>
+        <tr><td>4</td><td>An attacker injects SQL in a form.</td><td><strong>Advanced WAF</strong> blocks it (signature + positive model); event logged to SIEM.</td></tr>
+        <tr><td>5</td><td>A botnet launches credential stuffing.</td><td><strong>Bot Defense</strong> fingerprints and blocks automation; <strong>WAF behavioral DoS</strong> throttles the flood.</td></tr>
+        <tr><td>6</td><td>A SYN/UDP flood hits the edge.</td><td><strong>AFM / DDoS Hybrid Defender</strong> scrubs L3/4 attack traffic in hardware; legitimate users pass.</td></tr>
+        <tr><td>7</td><td>An LTM appliance in EU-West fails.</td><td><strong>Device Service Clustering</strong> moves the <strong>traffic group</strong> to the peer; <strong>connection mirroring</strong> keeps sessions alive — zero client impact.</td></tr>
+        <tr><td>8</td><td>The entire EU-West site goes dark.</td><td><strong>GTM</strong> sees the VIP down over <strong>iQuery</strong>, stops returning EU-West, and resolves users to US-East — bounded by DNS TTL.</td></tr>
+        <tr><td>9</td><td>An admin needs to manage the app.</td><td><strong>APM</strong> enforces SSO + MFA before granting per-app access (Zero-Trust).</td></tr>
+        <tr><td>10</td><td>A new service must be deployed identically in both sites.</td><td><strong>AS3 / iControl REST</strong> declares the virtual server, pool, profiles and WAF policy as code — consistent across sites.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout tip"><strong>Capstone soundbite:</strong> "It's one platform doing global steering, local load balancing, SSL, security and access — GTM decides which site, LTM decides which server, WAF/AFM keep it clean, DSC keeps it up, and AS3 keeps both sites identical."</div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- Q&A -->
+  <!-- ============================================================ -->
+  <section id="qa">
+    <span class="kicker">Exam Prep</span>
+    <h2 class="sec">Rapid-Fire Interview Q&amp;A</h2>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Crisp answer</th></tr></thead>
+      <tbody>
+        <tr><td>What's the difference between LTM and GTM?</td><td>LTM load-balances servers <em>within</em> a data center (it's in the traffic path); GTM/BIG-IP DNS load-balances <em>across</em> data centers using DNS (it answers the DNS query with the best site).</td></tr>
+        <tr><td>What is a full proxy?</td><td>BIG-IP keeps two separate connections — one to the client, one to the server — terminating the client side so it can inspect/modify/secure traffic at every layer. Not a packet-forwarding router.</td></tr>
+        <tr><td>Virtual server vs pool vs member vs node?</td><td>Virtual server = the VIP:port clients hit; pool = group of members + LB method + monitor; member = node IP + port; node = just the server IP.</td></tr>
+        <tr><td>When and why do you need SNAT?</td><td>When return traffic wouldn't otherwise come back through BIG-IP (classically one-arm). SNAT rewrites the source IP so server replies route back to the proxy.</td></tr>
+        <tr><td>Default load-balancing method?</td><td>Round Robin. Use Least Connections for variable/long-lived sessions, Ratio for unequal servers.</td></tr>
+        <tr><td>Why use cookie persistence over source-IP?</td><td>Source-IP breaks when many users share one NAT/proxy IP (they'd all pin to one server). Cookie persistence sticks per-browser regardless of source IP.</td></tr>
+        <tr><td>SSL offload vs bridging vs passthrough?</td><td>Offload = decrypt, cleartext to server. Bridging = decrypt then re-encrypt (inspect + end-to-end). Passthrough = never decrypt (no L7/WAF).</td></tr>
+        <tr><td>What is a traffic group?</td><td>A movable bundle of floating objects (VIPs/self IPs/SNATs) active on one device; failover moves the group. Two traffic groups split across devices = active/active.</td></tr>
+        <tr><td>What is iQuery?</td><td>F5's proprietary protocol (TCP 4353) by which the big3d agent shares health/performance metrics between GTM and LTM/other GTMs — how GTM knows site health.</td></tr>
+        <tr><td>What is a Wide IP?</td><td>The FQDN GTM manages; it maps a name to pools of virtual servers across data centers with a load-balancing policy.</td></tr>
+        <tr><td>What's the catch with GSLB failover?</td><td>It's bounded by DNS TTL and resolver caching — keep TTLs low on GSLB-managed names.</td></tr>
+        <tr><td>What are iRules?</td><td>Event-driven TCL scripts that run on live traffic in TMM, letting you inspect/modify connections at L4–L7 beyond what the GUI allows.</td></tr>
+        <tr><td>OneConnect — what does it do?</td><td>Pools and reuses server-side TCP connections across multiple clients, cutting server connection load (needs care with source-IP persistence).</td></tr>
+        <tr><td>What does a good health monitor check?</td><td>The application, not just the port — e.g. an HTTP monitor with a receive string, so a server returning 500s is marked down.</td></tr>
+        <tr><td>What does DNSSEC provide on BIG-IP DNS?</td><td>Real-time signed responses (origin authentication + integrity) so resolvers reject forgeries — with automated key rollover. It authenticates; it does not encrypt.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- INTERVIEW QUESTION BANK -->
+  <!-- ============================================================ -->
+  <section id="qbank">
+    <span class="kicker">Exam Prep</span>
+    <h2 class="sec">Interview Question Bank (by Category)</h2>
+    <p class="lead">A broader set of likely questions grouped by theme — product/portfolio, LTM technology, GTM/DNS, SSL &amp; security, HA/design scenarios, general networking fundamentals, and behavioural/role-fit. Use the right column as a model-answer skeleton, not a script.</p>
+
+    <h3>A · Product &amp; portfolio</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Model answer</th></tr></thead>
+      <tbody>
+        <tr><td>Walk me through the F5 portfolio.</td><td>BIG-IP platform on TMOS, with provisioned modules: LTM (local LB), BIG-IP DNS/GTM (GSLB), Advanced WAF (security), APM (access), AFM (firewall); programmability via iRules/iApps/LTM Policies; form factors from hardware (rSeries/VELOS) to Virtual Edition to NGINX (software) and F5 Distributed Cloud (SaaS).</td></tr>
+        <tr><td>What is an ADC and how is it more than a load balancer?</td><td>An Application Delivery Controller is a full-proxy that not only spreads load but offloads SSL, accelerates, persists sessions, steers by L7 content and enforces security — load balancing is just one feature.</td></tr>
+        <tr><td>What changed with recent F5 naming?</td><td>GTM → BIG-IP DNS (v12); ASM → Advanced WAF. Capabilities continuous; only names changed. Say both names in interviews.</td></tr>
+        <tr><td>LTM vs NGINX — when each?</td><td>BIG-IP LTM for full-featured, hardware-accelerated, security-rich ADC at the data-center edge; NGINX for lightweight software LB/reverse proxy/API gateway close to microservices and in Kubernetes.</td></tr>
+        <tr><td>Hardware vs VE vs Distributed Cloud?</td><td>Hardware for high-throughput/SSL/DDoS offload in the DC; VE for cloud regions/elastic scale; Distributed Cloud for infrastructure-free multi-cloud SaaS delivery.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>B · LTM technology &amp; architecture</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Model answer</th></tr></thead>
+      <tbody>
+        <tr><td>Explain the full-proxy model and why it matters.</td><td>Two independent connections (client/server) terminated at BIG-IP; the decoupling enables SSL offload, OneConnect, L7 inspection/steering and inline security — impossible on a packet-forwarding LB.</td></tr>
+        <tr><td>Trace a request through LTM.</td><td>Client hits the VIP → TCP/TLS terminated → profiles + iRules run → persistence checked → LB method picks a healthy member → server-side connection (SNAT/OneConnect) → response processed and returned.</td></tr>
+        <tr><td>Compare the load-balancing methods.</td><td>Round Robin (even), Ratio (weighted for unequal servers), Least Connections (variable/long sessions), Fastest/Observed/Predictive (dynamic/adaptive), Dynamic Ratio (live metrics).</td></tr>
+        <tr><td>What is OneConnect and a gotcha?</td><td>Server-side connection reuse to cut backend load; gotcha — with source-address persistence it can send requests from different clients down a reused connection, so tune the mask/use with care.</td></tr>
+        <tr><td>How would you do content switching?</td><td>An LTM Policy (no code) or iRule on HTTP_REQUEST to route by host/URI/header to different pools (e.g. /api → API pool).</td></tr>
+        <tr><td>How do you make a health check meaningful?</td><td>Monitor the real transaction: HTTP/HTTPS monitor with a send request + receive string, so wrong/500 responses mark the member down — not just TCP open.</td></tr>
+        <tr><td>How do you automate BIG-IP config?</td><td>TMSH scripting, iControl REST, and declarative AS3 templates (with Ansible/Terraform); iApps for guided app deployment.</td></tr>
+        <tr><td>What's the difference between a node and a member?</td><td>A node is the server IP (port-independent, ICMP-monitored); a member is that node on a specific service port. One node can back many members/pools.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>C · GTM / BIG-IP DNS &amp; DNS</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Model answer</th></tr></thead>
+      <tbody>
+        <tr><td>How does GTM decide which site to return?</td><td>Two-tier LB (pool selection then member selection) over health/metrics learned via iQuery — using methods like Topology (geo), Global Availability (ordered/DR), Ratio, or performance metrics (completion rate/QoS).</td></tr>
+        <tr><td>What is iQuery and big3d?</td><td>iQuery is F5's proprietary metrics protocol (TCP 4353); big3d is the agent that gathers health/perf data from LTMs/servers and shares it with GTMs so global decisions are informed.</td></tr>
+        <tr><td>Active/standby vs active/active GSLB?</td><td>Active/standby = Global Availability (always primary while healthy); active/active = Topology (geo) or Ratio (split) with auto-removal of unhealthy sites.</td></tr>
+        <tr><td>Why is GSLB failover not instant?</td><td>Clients/resolvers cache DNS answers for the TTL, so they won't re-query until it expires. Keep TTLs low on GSLB names; note some resolvers floor very low TTLs.</td></tr>
+        <tr><td>What is DNS Express?</td><td>BIG-IP DNS serving authoritative answers from RAM after a zone transfer — huge QPS and resilience to DNS DDoS.</td></tr>
+        <tr><td>How does GTM relate to LTM?</td><td>GTM picks the data center (DNS answer); LTM picks the server within it. GTM learns each LTM VIP's health/load via iQuery and won't hand out a down site.</td></tr>
+        <tr><td>What are topology records?</td><td>Rules mapping client source (region/subnet/continent) to a preferred data center, enabling geo-proximity routing.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>D · SSL/TLS &amp; security</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Model answer</th></tr></thead>
+      <tbody>
+        <tr><td>Walk through a TLS handshake and where BIG-IP fits.</td><td>ClientHello → ServerHello + cert → key exchange → finished → encrypted session. BIG-IP (Client SSL profile) plays the server side to the client, terminating TLS so it can decrypt; with a Server SSL profile it re-establishes TLS to the backend.</td></tr>
+        <tr><td>Offload vs bridging vs passthrough — pick one for a bank.</td><td>Bridging — decrypt to inspect with WAF (compliance/visibility) then re-encrypt so data is never in clear on the wire. Offload if backend is a trusted segment; passthrough only when you can't decrypt.</td></tr>
+        <tr><td>Why offload SSL at the ADC?</td><td>Frees server CPU (handshakes are expensive), centralizes cert management, and exposes plaintext to WAF/iRules — with hardware crypto acceleration on appliances.</td></tr>
+        <tr><td>WAF vs network firewall?</td><td>Network firewall filters IP/port (L3/4); WAF reads the HTTP payload (L7) to stop SQLi/XSS/etc. F5 Advanced WAF adds a positive model + bot defense + L7 DDoS.</td></tr>
+        <tr><td>Positive vs negative security model?</td><td>Negative = block known-bad (signatures); positive = allow only known-good (learned legitimate behavior), which also catches zero-days. Advanced WAF uses both.</td></tr>
+        <tr><td>How does F5 handle DDoS across layers?</td><td>AFM/DDoS Hybrid Defender for L3/4 (hardware SYN-cookies), BIG-IP DNS/DNS Express for DNS floods, WAF behavioral DoS for L7 — all at the one proxy chokepoint.</td></tr>
+        <tr><td>What does DNSSEC protect against, and not?</td><td>Cache poisoning/spoofing via signed records (authenticity + integrity). It does NOT encrypt — that's DoT/DoH. BIG-IP DNS signs in real time and automates key rollover.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>E · High availability, design &amp; deployment scenarios</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Model answer</th></tr></thead>
+      <tbody>
+        <tr><td>Design HA for a pair of BIG-IPs.</td><td>Device trust → Sync-Failover device group → ConfigSync → traffic group(s) with floating VIPs/self IPs; network failover with redundant heartbeats; connection mirroring on critical VIPs; MAC masquerade for fast failover.</td></tr>
+        <tr><td>How do you get active/active?</td><td>Two traffic groups, each active on a different device, so both carry load while backing each other up — vs a single traffic group (active/standby).</td></tr>
+        <tr><td>How do you size a BIG-IP?</td><td>To peak L4 CPS / L7 RPS / concurrent connections / SSL TPS + throughput with N-1 failover headroom, plus module overhead (WAF/APM) and 3–5-yr growth; validate by load test.</td></tr>
+        <tr><td>One-arm vs two-arm — trade-offs?</td><td>Two-arm: BIG-IP is the gateway, return traffic natural, sees real client IP. One-arm: simpler insertion but requires SNAT (servers see BIG-IP's IP; restore client IP with X-Forwarded-For).</td></tr>
+        <tr><td>Design a globally resilient e-commerce app.</td><td>GTM Wide IP (Topology + Global Availability, DNSSEC, low TTL) across two sites; per-site LTM HA pairs with traffic groups; SSL bridging + WAF + Bot Defense; AFM at the edge; AS3 to keep both sites identical.</td></tr>
+        <tr><td>A failover happened but sessions dropped — why?</td><td>Connection/persistence mirroring wasn't enabled on that VIP, so live state didn't replicate. Enable mirroring on critical VIPs (at a resource cost).</td></tr>
+        <tr><td>How do you migrate an app behind BIG-IP with zero downtime?</td><td>Build pool/VIP in parallel, monitor it healthy, lower DNS TTL, cut over (or use GTM/iRule to shift gradually), validate, then decommission the old path.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>F · General networking &amp; fundamentals</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>Model answer</th></tr></thead>
+      <tbody>
+        <tr><td>L4 vs L7 load balancing?</td><td>L4 balances by IP/port (fast, app-agnostic); L7 reads the application payload (HTTP host/URI/cookie) to make content-aware decisions — at higher cost.</td></tr>
+        <tr><td>Explain the TCP three-way handshake.</td><td>SYN → SYN-ACK → ACK establishes the connection. A full proxy completes one with the client and a separate one with the server.</td></tr>
+        <tr><td>Walk through DNS resolution.</td><td>Client → recursive resolver → root → TLD → authoritative → answer cached for the TTL. GTM is the authoritative responder for its Wide IPs.</td></tr>
+        <tr><td>Unicast vs broadcast vs multicast vs anycast?</td><td>One-to-one / one-to-all-on-segment / one-to-group / one-to-nearest. GSLB achieves "nearest site" via DNS rather than routing anycast.</td></tr>
+        <tr><td>What is VLAN, self IP, floating IP?</td><td>VLAN = L2 segment; self IP = BIG-IP's own IP on a VLAN (static per device); floating self IP = shared by the HA pair, moves on failover.</td></tr>
+        <tr><td>TCP vs UDP for DNS?</td><td>UDP/53 for normal queries; TCP/53 for large responses &amp; zone transfers; DoT 853 / DoH 443 for encrypted DNS.</td></tr>
+        <tr><td>Explain TTL trade-offs.</td><td>Low TTL = faster failover/changes but more queries; high TTL = better caching but slower change propagation — central to GSLB design.</td></tr>
+        <tr><td>What is NAT vs SNAT here?</td><td>NAT translates addresses generally; on BIG-IP, SNAT specifically rewrites the <em>source</em> IP so server return traffic comes back through the proxy.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>G · Behavioural &amp; role-fit</h3>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Question</th><th>How to approach it</th></tr></thead>
+      <tbody>
+        <tr><td>Describe an outage you handled on an ADC/load balancer.</td><td>Use STAR. Emphasise blast-radius thinking ("the VIP is the front door for the whole app"), fast triage (monitors, logs, failover state), comms, and the preventive fix.</td></tr>
+        <tr><td>Explain a load balancer to a non-technical exec.</td><td>"It's the traffic cop and bouncer in front of the app — it sends each visitor to the healthiest server, handles the encryption, and blocks attackers, so the site stays fast and up."</td></tr>
+        <tr><td>How do you keep current with F5/ADC tech?</td><td>F5 DevCentral (iRules community), release notes, labbing in VE, CVE/security feeds — show genuine curiosity and hands-on habit.</td></tr>
+        <tr><td>Why F5 / this role?</td><td>Tie interest in application delivery + security at a critical control point to F5's market leadership and the full-proxy + programmability story.</td></tr>
+        <tr><td>How do you handle a risky change on a production VIP?</td><td>Change control + maintenance window, test in VE/lab, take a UCS backup, stage with a non-prod VIP or iRule toggle, monitor, and keep a rollback plan.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout tip">
+      <strong>Closing tip:</strong> For any technical question, structure the answer as <em>definition → how it works → why it matters / F5 value → a concrete example</em>. And always be ready to say where F5 sits (full proxy) and what that unlocks — it ties almost every answer together.
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- GLOSSARY -->
+  <!-- ============================================================ -->
+  <section id="glossary">
+    <span class="kicker">Reference</span>
+    <h2 class="sec">Glossary &amp; Sources</h2>
+    <div class="grid2">
+      <div class="card">
+        <h4>Glossary</h4>
+        <ul class="clean">
+          <li><strong>ADC</strong> — Application Delivery Controller (the full-proxy device).</li>
+          <li><strong>BIG-IP</strong> — F5's ADC platform hosting the modules.</li>
+          <li><strong>TMOS / TMM</strong> — Traffic Management OS / its full-proxy data-plane microkernel.</li>
+          <li><strong>LTM</strong> — Local Traffic Manager (local load balancing).</li>
+          <li><strong>GTM / BIG-IP DNS</strong> — Global Traffic Manager; GSLB via DNS.</li>
+          <li><strong>GSLB</strong> — Global Server Load Balancing (across sites).</li>
+          <li><strong>Virtual Server (VIP)</strong> — the listening IP:port clients connect to.</li>
+          <li><strong>Pool / Member / Node</strong> — server group / node:port / server IP.</li>
+          <li><strong>SNAT</strong> — Source NAT; forces return traffic through BIG-IP.</li>
+          <li><strong>OneConnect</strong> — server-side connection reuse/pooling.</li>
+          <li><strong>Profile</strong> — reusable behavior config (TCP, HTTP, SSL, persistence).</li>
+          <li><strong>Persistence</strong> — session stickiness (cookie, source-IP, SSL ID, universal).</li>
+          <li><strong>Monitor</strong> — health check (ICMP/TCP/HTTP send-receive).</li>
+          <li><strong>iRule</strong> — event-driven TCL script on live traffic.</li>
+          <li><strong>LTM Policy / iApp / AS3</strong> — no-code steering / templated app / declarative config.</li>
+          <li><strong>Wide IP</strong> — FQDN managed by GTM.</li>
+          <li><strong>iQuery / big3d</strong> — F5 metrics protocol (TCP 4353) / its agent.</li>
+          <li><strong>Listener</strong> — IP:53 GTM uses to answer DNS.</li>
+          <li><strong>Topology record</strong> — geo/source → data-center routing rule.</li>
+          <li><strong>DNS Express</strong> — RAM-served authoritative DNS at scale.</li>
+          <li><strong>DSC</strong> — Device Service Clustering (the HA framework).</li>
+          <li><strong>Traffic Group</strong> — movable bundle of floating objects (failover unit).</li>
+          <li><strong>ConfigSync</strong> — configuration replication across a device group.</li>
+          <li><strong>Connection mirroring</strong> — live state replication for non-disruptive failover.</li>
+          <li><strong>Self IP (floating/non-floating)</strong> — BIG-IP's IP on a VLAN (shared/static).</li>
+          <li><strong>MAC Masquerade</strong> — shared virtual MAC for fast failover.</li>
+          <li><strong>WAF / ASM → Advanced WAF</strong> — Web Application Firewall.</li>
+          <li><strong>APM / AFM</strong> — Access Policy Manager / Advanced Firewall Manager.</li>
+          <li><strong>DSR / nPath</strong> — Direct Server Return (response bypasses BIG-IP).</li>
+          <li><strong>DNSSEC</strong> — signed DNS (authenticity + integrity).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Primary sources (verify current specs here)</h4>
+        <ul class="clean">
+          <li><a class="ref" href="https://www.f5.com/products/big-ip-services/local-traffic-manager">F5 — BIG-IP LTM</a></li>
+          <li><a class="ref" href="https://www.f5.com/products/big-ip-services/big-ip-dns">F5 — BIG-IP DNS (GTM)</a></li>
+          <li><a class="ref" href="https://www.f5.com/products/big-ip-services/advanced-waf">F5 — Advanced WAF</a></li>
+          <li><a class="ref" href="https://my.f5.com/manage/s/tech-documents">F5 Technical Documentation (AskF5 / MyF5)</a></li>
+          <li><a class="ref" href="https://clouddocs.f5.com/">F5 CloudDocs (AS3 / automation)</a></li>
+          <li><a class="ref" href="https://community.f5.com/">F5 DevCentral — iRules community</a></li>
+          <li><a class="ref" href="https://www.f5.com/products/big-ip-services">BIG-IP modules &amp; datasheets</a></li>
+          <li><a class="ref" href="https://www.f5.com/products/nginx">F5 NGINX</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr class="soft">
+    <p class="footnote">Study guide compiled for interview preparation. Product names reflect F5's portfolio as of 2025–2026 (GTM = BIG-IP DNS; ASM = Advanced WAF). Always confirm exact appliance model throughput/SSL TPS and current feature naming against the live F5 datasheets and documentation linked above before quoting hard numbers — published figures are single-function lab maxima and drop when modules and L7 features are combined.</p>
+  </section>
+
+  </main>
+</div>
+
+<footer>
+  <div class="foot-brand">
+    <a href="https://www.linkedin.com/in/asad4ntrp2" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.55V9h3.57v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+      LinkedIn
+    </a>
+    <a href="https://unifiedguru.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      UnifiedGuru.com
+    </a>
+    <a class="donate" href="https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&amp;business=as797200%40yahoo.com&amp;item_name=Support+UnifiedGuru&amp;currency_code=USD" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      Support via PayPal
+    </a>
+  </div>
+  <div class="foot-meta">
+    <strong style="color:#e8909a">F5 BIG-IP Interview Study Guide</strong> · <strong>Version 1.0</strong> · Released 2026-05-30 · LTM · GTM / BIG-IP DNS · Full Proxy &amp; iRules · HA (DSC) · SSL &amp; Security · Use Cases &amp; End-to-End<br>
+    Created &amp; maintained by <a href="https://unifiedguru.com/" target="_blank" rel="noopener">UnifiedGuru</a> · <a href="https://www.linkedin.com/in/asad4ntrp2" target="_blank" rel="noopener">linkedin.com/in/asad4ntrp2</a> &nbsp;|&nbsp; Tip: open in a browser and use <strong>Ctrl/Cmd&nbsp;+&nbsp;P</strong> to export a clean PDF.<br>
+    <span style="font-size:.78rem;color:#7e8794">Independent, unofficial study guide for educational use. F5®, BIG-IP®, LTM and GTM are trademarks of F5, Inc. This project is not affiliated with, endorsed by, or sponsored by F5, Inc.</span>
+  </div>
+</footer>
+
+</body>
+</html>
