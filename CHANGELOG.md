@@ -6,7 +6,7 @@ This project uses [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH)
 ## [1.0] — 2026-05-30
 
 ### Added
-- Initial public release of `f5-interview-guide.html` — a single, self-contained HTML study guide.
+- Initial public release of the guide (`index.html`) — a single, self-contained HTML study guide, published via GitHub Pages.
 - **Product portfolio** overview (BIG-IP, TMOS, LTM, GTM/BIG-IP DNS, Advanced WAF, APM, AFM, NGINX, F5 Distributed Cloud).
 - **Core solutions** — full-proxy architecture, LTM object model, load-balancing methods, profiles, persistence, monitors, GTM/GSLB, sizing, and "what makes F5 unique".
 - **Deployment & HA** — topologies (one-arm / two-arm / DSR), SNAT, provisioning flow, Device Service Clustering, multi-site GSLB/DR, iRules.

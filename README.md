@@ -6,11 +6,16 @@ the **full-proxy architecture**, **High Availability**, **SSL/TLS**, and
 **application & DNS security** — with inline diagrams, per-product use cases,
 and an end-to-end two-data-center traffic walkthrough.
 
+## 🔗 Live guide
+
+**👉 [Open the interactive guide](https://asad4ntrp2.github.io/f5-bigip-interview-guide/)** —
+`https://asad4ntrp2.github.io/f5-bigip-interview-guide/`
+
 ## How to use
 
-Open **`f5-interview-guide.html`** in any web browser — double-click it, or
-drag it into a browser window. It is fully self-contained: no internet
-connection, installs, or dependencies required.
+Click the live link above to open the rendered guide in your browser. It is
+fully self-contained — no internet connection, installs, or dependencies
+required. You can also download **`index.html`** and open it locally.
 
 To save a printable copy, open it in your browser and press
 **Ctrl/Cmd + P**, then choose **"Save as PDF"**.
